@@ -3,6 +3,7 @@
 ####################################################################################################################
 
 import logging
+import mimetypes
 import os
 from pathlib import Path
 
@@ -16,12 +17,11 @@ from .errors import registra_gestori
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
 
-# 1) Content Security Policy: solo risorse dello stesso sito. Niente script inline né script esterni
+# MIME type: fissa i tipi per non dipendere dalla configurazione del computer su windows
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
-# 2) Un eventuale XSS non può eseguire codice
-
-# 3) Il kit Bootstrap Italia è in frontend/vendor/
-
+# CSP - Content Security Policy: solo risorse dello stesso sito, no script inline né script esterni
 CSP = "; ".join([
     "default-src 'self'",
     "script-src 'self'",
@@ -35,6 +35,7 @@ CSP = "; ".join([
     "frame-ancestors 'none'",
 ])
 
+# XSS: un eventuale XSS non può eseguire codice
 INTESTAZIONI_SICUREZZA = {
     "Content-Security-Policy": CSP,
     "X-Content-Type-Options": "nosniff",
@@ -56,10 +57,9 @@ def create_app(config: dict | None = None) -> Flask:
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
     app.json.ensure_ascii = False
     app.logger.setLevel(logging.INFO)
-    configura_log(app.config["LOG_DIR"])  # log di sicurezza in formato JSON (data/log/sicurezza.log)
+    configura_log(app.config["LOG_DIR"])  # log di sicurezza in  JSON (data/log/sicurezza.log)
 
     # API REST: tutte esposte sotto il prefisso /api
-    
     for modulo in (utenti, catalogo, prenotazioni, lista_attesa, feedback, dashboard, sicurezza):
         app.register_blueprint(modulo.bp, url_prefix="/api")
 
@@ -71,7 +71,7 @@ def create_app(config: dict | None = None) -> Flask:
         for nome, valore in INTESTAZIONI_SICUREZZA.items():
             risposta.headers.setdefault(nome, valore)
         if request.path.startswith("/api/"):
-            # dati personali e token non devono assolutamente finire nella cache del browser o dei proxy
+            # dati personali e token non devono finire nella cache del browser o dei proxy
             risposta.headers.setdefault("Cache-Control", "no-store")
         return risposta
 
@@ -79,8 +79,7 @@ def create_app(config: dict | None = None) -> Flask:
     def salute():
         return jsonify({"stato": "ok"})
 
-    # FRONTEND: tutte le richieste non API servono i file statici (HTML, JS, CSS, immagini) della cartella frontend/
-
+    # FRONTEND: tutte le richieste non API servono i file statici della cartella frontend
     @app.get("/")
     def home():
         return send_from_directory(FRONTEND_DIR, "index.html")
@@ -93,8 +92,7 @@ def create_app(config: dict | None = None) -> Flask:
 
 
 if __name__ == "__main__":
-    # Il debugger di Werkzeug consente di eseguire codice dal browser:
-    # si attiva solo esplicitamente con TG_DEBUG=1 e il server ascolta di default in locale
+    # Il debugger di Werkzeug consente di eseguire codice dal browser: si attiva con TG_DEBUG=1
     debug = os.environ.get("TG_DEBUG") == "1"
     host = os.environ.get("TG_HOST", "127.0.0.1")
     create_app().run(debug=debug, host=host, port=int(os.environ.get("TG_PORT", "5000")))
