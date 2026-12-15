@@ -1,10 +1,10 @@
-/* Cartellone: elenco degli spettacoli (card del kit) con ricerca e filtro per genere. */
+// Spettacoli: elenco con ricerca e filtro per genere
 (() => {
   const stato = { genere: "", q: "" };
   const contGeneri = document.getElementById("generi");
   const cartellone = document.getElementById("cartellone");
 
-  // Pulsanti filtro per genere (stato selezionato: btn-primary + aria-pressed)
+  // Pulsanti filtro per genere
   const pulsante = (v, t) => `<button type="button" class="btn btn-sm ${v === stato.genere ? "btn-primary" : "btn-outline-primary"}"
       data-genere="${v}" aria-pressed="${v === stato.genere}">${t}</button>`;
   const disegnaFiltri = () => {
@@ -19,7 +19,7 @@
     carica();
   });
 
-  // Ricerca con debounce: evita una richiesta per ogni tasto premuto
+  // Ricerca con debounce per evitare una richiesta per ogni tasto premuto
   let timer;
   document.getElementById("ricerca").addEventListener("input", (e) => {
     clearTimeout(timer);
@@ -62,7 +62,7 @@
     try {
       const elenco = await API.spettacoli({ genere: stato.genere, q: stato.q });
       cartellone.innerHTML = elenco.length ? elenco.map(scheda).join("")
-        : '<div class="col-12"><div class="alert alert-info">Nessuno spettacolo corrisponde alla ricerca.</div></div>';
+        : '<div class="col-12"><div class="alert alert-info">Nessuno spettacolo corrisponde alla ricerca</div></div>';
     } catch (err) {
       UI.avviso(document.getElementById("messaggi"), err.message, "errore");
     }

@@ -1,15 +1,13 @@
-/* =====================================================================
-   Componenti di interfaccia condivisi, costruiti con il kit Bootstrap Italia
-   di Designers Italia: header (slim, centrale, navbar), footer, skiplink,
-   torna su, alert, notifiche, finestra modale di conferma, icone e formattazione.
-   Header e footer sono inseriti subito (non al DOMContentLoaded) così i plugin
-   del kit li trovano già nel documento quando si inizializzano.
-   ===================================================================== */
+// ############################################################################################################################################
+// Componenti di interfaccia condivisi, costruiti con il kit Bootstrap Italia                                                                 
+// Header e footer sono inseriti subito (non al DOMContentLoaded) così i plugin del kit li trovano già nel documento quando si inizializzano  
+// ############################################################################################################################################
+
 const UI = (() => {
   const GENERI = { prosa: "Prosa", lirica: "Lirica", danza: "Danza", musica: "Musica", ragazzi: "Ragazzi" };
   const SPRITE = "vendor/bootstrap-italia/svg/sprites.svg";
 
-  /** Icona del kit (sprite SVG): icona("calendar", "icon icon-sm icon-primary") */
+  //Icona del kit
   const icona = (nome, classi = "icon icon-sm") =>
     `<svg class="${classi}" aria-hidden="true" focusable="false"><use href="${SPRITE}#it-${nome}"></use></svg>`;
 
@@ -33,14 +31,14 @@ const UI = (() => {
       <path d="M4 6h32v4c-4 0-6 3-6 8v16h-4V18c0-6-3-8-6-8s-6 2-6 8v16h-4V18c0-5-2-8-6-8z" fill="currentColor"/>
       <circle cx="20" cy="22" r="3" fill="currentColor"/></svg>`;
 
-  // ------------------------------------------------------------------ header
+  // HEADER
   function testata() {
     const utente = API.sessione.utente();
     const qui = location.pathname.split("/").pop() || "index.html";
     const voce = (href, testo, nomeIcona) => `<li class="nav-item">
         <a class="nav-link${qui === href ? " active" : ""}" href="${href}"${qui === href ? ' aria-current="page"' : ""}>
           ${icona(nomeIcona, "icon icon-sm me-1 d-lg-none")}<span>${testo}</span></a></li>`;
-    let menu = voce("index.html", "Cartellone", "calendar");
+    let menu = voce("index.html", "Home", "calendar");
     if (utente) {
       menu += voce("area-personale.html", "I miei biglietti", "card");
       if (utente.ruolo !== "spettatore") menu += voce("gestione.html", "Gestione", "settings");
@@ -63,8 +61,8 @@ const UI = (() => {
           </div>
         </div>`
       : `<a class="btn btn-primary btn-icon btn-full" href="accedi.html">
-          <span class="rounded-icon">${icona("user", "icon icon-primary")}</span>
-          <span class="d-none d-lg-block">Accedi all'area personale</span></a>`;
+          <i class="fa-solid fa-circle-user"></i>
+          <span class="d-none d-lg-block" style="font-size: 0.825rem; padding-left: 5px;">Area personale</span></a>`;
 
     const el = document.createElement("div");
     el.innerHTML = `
@@ -76,42 +74,51 @@ const UI = (() => {
         <div class="it-header-slim-wrapper">
           <div class="container"><div class="row"><div class="col-12">
             <div class="it-header-slim-wrapper-content">
-              <a class="d-lg-block navbar-brand" href="index.html">Comune di Mazara del Vallo</a>
+              <a class="d-lg-block navbar-brand" href="https://www.comune.mazaradelvallo.tp.it/it">
+                <img src="img/logo-Comune-Mazara.jpg" alt="Stemma Comune Mazara" height="30px" style="padding-right: 5px;" />Comune di Mazara del Vallo</a>
               <div class="it-header-slim-right-zone">${zonaUtente}</div>
             </div>
           </div></div></div>
         </div>
         <div class="it-nav-wrapper">
           <div class="it-header-center-wrapper">
-            <div class="container"><div class="row"><div class="col-12">
-              <div class="it-header-center-content-wrapper">
-                <div class="it-brand-wrapper">
-                  <a href="index.html">${LOGO}
-                    <div class="it-brand-text">
-                      <div class="it-brand-title">Teatro Garibaldi</div>
-                      <div class="it-brand-tagline d-none d-md-block">Teatro comunale · Stagione 2026/27</div>
+            <div class="container">
+              <div class="row">
+                <div class="col-12">
+                  <div class="it-header-center-content-wrapper">
+                    <div class="it-brand-wrapper">
+                      <a href="index.html">${LOGO}
+                        <div class="it-brand-text">
+                          <div class="it-brand-title">Teatro Garibaldi</div>
+                          <div class="it-brand-tagline d-none d-md-block">Il Teatro del popolo</div>
+                        </div>
+                      </a>
                     </div>
-                  </a>
+                  </div>
                 </div>
               </div>
-            </div></div></div>
+            </div>
           </div>
           <div class="it-header-navbar-wrapper">
-            <div class="container"><div class="row"><div class="col-12">
-              <nav class="navbar navbar-expand-lg has-megamenu" aria-label="Navigazione principale">
-                <button class="custom-navbar-toggler" type="button" aria-controls="menu-principale" aria-expanded="false"
-                  aria-label="Mostra o nascondi la navigazione" data-bs-toggle="navbarcollapsible" data-bs-target="#menu-principale">
-                  ${icona("burger", "icon")}
-                </button>
-                <div class="navbar-collapsable" id="menu-principale" style="display: none;">
-                  <div class="overlay" style="display: none;"></div>
-                  <div class="close-div">
-                    <button class="btn close-menu" type="button"><span class="visually-hidden">Nascondi la navigazione</span>${icona("close-big", "icon")}</button>
-                  </div>
-                  <div class="menu-wrapper"><ul class="navbar-nav">${menu}</ul></div>
+            <div class="container">
+              <div class="row">
+                <div class="col-12">
+                  <nav class="navbar navbar-expand-lg has-megamenu" aria-label="Menu di navigazione principale">
+                    <button class="custom-navbar-toggler" type="button" aria-controls="menu-principale" aria-expanded="false"
+                      aria-label="Mostra/nascondi menu" data-bs-toggle="navbarcollapsible" data-bs-target="#menu-principale">
+                      ${icona("burger", "icon")}
+                    </button>
+                    <div class="navbar-collapsable" id="menu-principale" style="display: none;">
+                      <div class="overlay" style="display: none;"></div>
+                      <div class="close-div">
+                        <button class="btn close-menu" type="button"><span class="visually-hidden">Nascondi la navigazione</span>${icona("close-big", "icon")}</button>
+                      </div>
+                      <div class="menu-wrapper"><ul class="navbar-nav">${menu}</ul></div>
+                    </div>
+                  </nav>
                 </div>
-              </nav>
-            </div></div></div>
+              </div>
+            </div>
           </div>
         </div>
       </header>`;
@@ -123,7 +130,7 @@ const UI = (() => {
     });
   }
 
-  // ------------------------------------------------------------------ footer
+  // FOOTER
   function piede() {
     const el = document.createElement("div");
     el.innerHTML = `
@@ -152,7 +159,7 @@ const UI = (() => {
                 <div class="col-lg-4 col-md-4 pb-2">
                   <h4><span class="text-white">Servizi online</span></h4>
                   <div class="link-list-wrapper"><ul class="footer-list link-list clearfix">
-                    <li><a class="list-item" href="index.html">Cartellone e prenotazioni</a></li>
+                    <li><a class="list-item" href="index.html">Spettacoli e prenotazioni</a></li>
                     <li><a class="list-item" href="area-personale.html">I miei biglietti</a></li>
                     <li><a class="list-item" href="accedi.html">Accedi o registrati</a></li>
                   </ul></div>
@@ -184,17 +191,16 @@ const UI = (() => {
     document.body.append(...el.children);
   }
 
-  // --------------------------------------------------------- avvisi e notifiche
+  // ALERT
   const TIPO_ALERT = { ok: "success", errore: "danger", info: "info", attenzione: "warning" };
-
-  /** Alert del kit dentro un contenitore; testo vuoto = rimuove l'avviso. */
+  // se testo vuoto, rimuove l'avviso
   function avviso(contenitore, testo, tipo = "info") {
     contenitore.innerHTML = testo
       ? `<div class="alert alert-${TIPO_ALERT[tipo] || tipo} mt-3" role="${tipo === "errore" ? "alert" : "status"}">${esc(testo)}</div>`
       : "";
   }
 
-  /** Notifica temporanea (componente "notification" del kit). */
+  // Toast
   function toast(testo, tipo = "success") {
     let el = document.getElementById("notifica");
     if (!el) {
@@ -210,7 +216,7 @@ const UI = (() => {
     window.bootstrap.Notification.getOrCreateInstance(el).show(3500);
   }
 
-  /** Finestra modale di conferma del kit: restituisce una Promise<boolean>. */
+  //Finestra modale di conferma del kit
   function conferma(testo, { titolo = "Conferma", ok = "Conferma", pericolo = false } = {}) {
     let el = document.getElementById("modale-conferma");
     if (!el) {
@@ -243,7 +249,7 @@ const UI = (() => {
     });
   }
 
-  /** Reindirizza al login se l'utente non è autenticato o non ha il ruolo richiesto. */
+  //Reindirizzamento alla login
   function richiediAccesso(ruoli) {
     const utente = API.sessione.utente();
     if (!utente) { location.href = `accedi.html?torna=${encodeURIComponent(location.pathname.split("/").pop() + location.search)}`; return null; }
