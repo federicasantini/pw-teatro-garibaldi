@@ -1,6 +1,6 @@
 # Teatro Garibaldi
 
-Project Work - CdS INFORMATICA PER LE AZIENDE DIGITALI (L-31)
+Project Work - CdL INFORMATICA PER LE AZIENDE DIGITALI (L-31)
 
 **Tema**
 
@@ -18,7 +18,7 @@ La trasformazione digitale del Teatro Garibaldi: progettazione e sviluppo di un'
 
 Prototipo di piattaforma web per la digitalizzazione dei processi di un teatro: programmazione, prenotazione dei posti, biglietto con QR code, lista d'attesa, area personale con messaggi, check-in all'ingresso, raccolta delle recensioni, gestione del catalogo con repliche, dashboard con indicatori di attività esportabili in CSV per gli amministratori.
 
-Il caso di studio è il **Teatro Garibaldi di Mazara del Vallo**, piccolo teatro storico di proprietà comunale e gestito direttamente dal Comune. I dati dimostrativi riproducono la sala di **92 posti**, suddivisi in platea (52), palchi (28) e loggione (12). La ripartizione per settore, i prezzi e gli spettacoli sono ipotetici.
+Il caso di studio è il **Teatro Garibaldi di Mazara del Vallo**, piccolo teatro storico siciliano di proprietà comunale e gestito direttamente dal Comune. I dati dimostrativi riproducono la sala di **92 posti**, suddivisi in platea (52), palchi (28) e loggione (12). La ripartizione per settore, i prezzi e gli spettacoli sono ipotetici.
 
 
 ## Stack tecnologico
@@ -51,7 +51,7 @@ teatro-garibaldi/
 │ ├── errors.py # errori uniformi in JSON
 │ └── api/ # endpoint REST: utenti, catalogo, prenotazioni, lista_attesa, feedback, dashboard
 ├── frontend/
-│ ├── index.html # cartellone con ricerca e filtri
+│ ├── index.html # programma con ricerca e filtri
 │ ├── spettacolo.html # dettaglio, prenotazione, recensioni
 │ ├── accedi.html # login e registrazione
 │ ├── area-personale.html
@@ -60,15 +60,15 @@ teatro-garibaldi/
 │ ├── accessibilita.html # bozza della dichiarazione di accessibilità (modello AgID per le PA)
 │ ├── vendor/design-tokens-italia/ # variables.css: token --it-* di Designers Italia
 │ ├── vendor/bootstrap-italia/ # kit Designers Italia (CSS, JS, icone, font) servito in locale
-│ ├── css/fonts.css # @font-face dei font del kit (Titillium Web, Roboto Mono, Lora)
-│ ├── css/style.css # solo personalizzazioni sopra il kit, scritte con i token var(--it-...)
-│ └── js/ # api.js, ui.js e pagine/ (uno script per pagina: niente JS inline)
+│ ├── css/fonts.css # font del kit (Titillium Web, Roboto Mono, Lora)
+│ ├── css/style.css # personalizzazioni sopra il kit
+│ └── js/ # api.js, ui.js e pagine/ (uno script per pagina)
 ├── test/ # conftest.py, test_api.py, test_miglioramenti.py, test_sicurezza.py
 ├── docs/nis2.md # la piattaforma e la direttiva NIS2 (sezione della relazione)
 ├── .github/workflows/ci.yml # lint + test automatici a ogni push
 ├── docs/diagrammi/ # architettura, ER, casi d'uso, sequenza, stati
 ├── docs/screenshot/ # schermate del prototipo
-├── scripts/screenshot.py # rigenera le schermate (Playwright) su un database dimostrativo temporaneo
+├── scripts/screenshot.py # rigenera le schermate (Playwright)
 └── requirements.txt
 ```
 
@@ -92,7 +92,7 @@ python -m backend.app
 
 Aprire il browser su **http://localhost:5000**
 
-Variabili d'ambiente (tutte facoltative)
+Variabili d'ambiente (facoltative)
 
 | Variabile | Predefinito | Significato |
 |---|---|---|
@@ -144,7 +144,7 @@ python -m pytest -v
 - Le risposte sono in JSON (tranne QR code in SVG e le esportazioni in CSV);
 - Gli errori hanno la forma `{"errore": "...", "dettagli": {...}}`;
 - Gli importi sono espressi in euro nelle API e memorizzati in centesimi nel database;
-- Le chiamate protette richiedono l'intestazione `Authorization: Bearer <token>` ottenuta dalla login.
+- Le chiamate protette richiedono l'header `Authorization: Bearer <token>` ottenuto dalla login.
 
 | Metodo | Percorso | Ruolo minimo | Descrizione |
 |---|---|---|---|
@@ -174,8 +174,8 @@ python -m pytest -v
 | GET | `/api/prenotazioni/{id}/qr` | spettatore | QR code del biglietto (SVG) |
 | POST | `/api/prenotazioni/check-in` | operatore | Convalida il codice all'ingresso (da 2h prima a fine spettacolo, una sola volta anche con richieste simultanee) |
 | GET | `/api/spettacoli/{id}/feedback` | – | Recensioni di uno spettacolo |
-| POST | `/api/feedback` | spettatore | Recensione (solo spettacoli visti, una per spettacolo) |
-| GET | `/api/dashboard` | operatore | KPI: biglietti, incasso (realizzato/prevendita), riempimento delle repliche concluse, prevendita, voti, tariffe, andamento |
+| POST | `/api/feedback` | spettatore | Recensioni (solo per spettacoli visti, una per spettacolo) |
+| GET | `/api/dashboard` | operatore | KPI: biglietti, incasso (realizzato/prevendita), riempimento delle repliche concluse, voti, tariffe, andamento |
 | GET | `/api/dashboard/export?dati=spettacoli\|prenotazioni` | operatore | Esportazione CSV (senza dati personali) |
 | GET | `/api/utenti` | admin | Elenco utenti |
 | PATCH | `/api/utenti/{id}` | admin | Modifica il ruolo |
@@ -199,7 +199,7 @@ Content-Type: application/json
  "prezzo_unitario": 10.5, "importo_totale": 21.0, "stato": "confermata", "titolo": "Lo schiaccianoci", ...}
 ```
 
-Codici di stato usati: 200, 201, 204, 400 (JSON non valido), 401 (non autenticato), 403 (ruolo insufficiente), 404, 409 (conflitto: posti esauriti, limite per utente, duplicati, sala occupata, transizione di stato non consentita, biglietto per un'altra data), 422 (dati non validi), 429 (troppi tentativi di accesso).
+Codici di stato usati: 200, 201, 204, 400 (JSON non valido), 401 (non autenticato), 403 (non autorizzato), 404, 409 (conflitto: posti esauriti, limite per utente, duplicati, sala occupata, transizione di stato non consentita, biglietto per un'altra data), 422 (dati non validi), 429 (troppi tentativi di accesso).
 
 ## Interfaccia e design system
 
@@ -261,5 +261,3 @@ I dati sono simulati: il Teatro Garibaldi è trattato come caso di studio e uten
 Le email non vengono spedite: i messaggi (conferme, annullamenti, promemoria, avvisi della lista d'attesa) sono salvati nella tabella `notifiche` e mostrati nell'area personale. Per l'invio reale è necessario sostituire la funzione `invia` in `backend/notifiche.py` con una spedizione SMTP.
 
 La lettura del QR code da fotocamera usa l'API nativa `BarcodeDetector` (Chrome, Edge, Android); sugli altri browser resta disponibile l'inserimento manuale del codice.
-
-
