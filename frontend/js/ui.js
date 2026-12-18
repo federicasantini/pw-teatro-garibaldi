@@ -39,6 +39,8 @@ const UI = (() => {
         <a class="nav-link${qui === href ? " active" : ""}" href="${href}"${qui === href ? ' aria-current="page"' : ""}>
           ${icona(nomeIcona, "icon icon-sm me-1 d-lg-none")}<span>${testo}</span></a></li>`;
     let menu = voce("index.html", "Home", "calendar");
+    menu += voce("il-teatro.html", "Il Teatro", "info-circle");
+    menu += voce("biglietteria.html", "Biglietteria", "clock");
     if (utente) {
       menu += voce("area-personale.html", "I miei biglietti", "card");
       if (utente.ruolo !== "spettatore") menu += voce("gestione.html", "Gestione", "settings");
@@ -53,7 +55,7 @@ const UI = (() => {
           </button>
           <div class="dropdown-menu dropdown-menu-end" aria-labelledby="menu-utente">
             <div class="link-list-wrapper"><ul class="link-list">
-              <li><a class="dropdown-item list-item" href="area-personale.html"><span>I miei biglietti</span></a></li>
+              <li><a class="dropdown-item list-item" href="area-personale.html"><i class="fa-solid fa-ticket me-1" aria-hidden="true"></i><span>I miei biglietti</span></a></li>
               ${utente.ruolo !== "spettatore" ? '<li><a class="dropdown-item list-item" href="gestione.html"><span>Area gestione</span></a></li>' : ""}
               <li><span class="divider"></span></li>
               <li><button type="button" class="dropdown-item list-item btn-link" id="esci">${icona("logout", "icon icon-sm icon-primary me-1")}<span>Esci</span></button></li>
@@ -61,7 +63,7 @@ const UI = (() => {
           </div>
         </div>`
       : `<a class="btn btn-primary btn-icon btn-full" href="accedi.html">
-          <i class="fa-solid fa-circle-user"></i>
+          <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
           <span class="d-none d-lg-block" style="font-size: 0.825rem; padding-left: 5px;">Area personale</span></a>`;
 
     const el = document.createElement("div");
@@ -167,6 +169,8 @@ const UI = (() => {
                 <div class="col-lg-4 col-md-4 pb-2">
                   <h4><span class="text-white">Informazioni</span></h4>
                   <div class="link-list-wrapper"><ul class="footer-list link-list clearfix">
+                    <li><a class="list-item" href="il-teatro.html">Il Teatro</a></li>
+                    <li><a class="list-item" href="biglietteria.html">Biglietteria: orari e prezzi</a></li>
                     <li><a class="list-item" href="privacy.html">Informativa sulla privacy</a></li>
                     <li><a class="list-item" href="accessibilita.html">Dichiarazione di accessibilità</a></li>
                   </ul></div>
