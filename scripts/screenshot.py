@@ -59,7 +59,7 @@ def chiama(base: str, metodo: str, percorso: str, dati=None, token: str | None =
 def main() -> None:
     tmp = Path(tempfile.mkdtemp())
     env = {**os.environ, "TG_DATABASE": str(tmp / "teatro.db"), "TG_LOG_DIR": str(tmp / "log"),
-           "TG_PORT": str(porta_libera())}
+           "TG_PORT": str(porta_libera()), "TG_SMTP_HOST": ""}
     subprocess.run([sys.executable, "-m", "backend.seed", env["TG_DATABASE"]],  # noqa: S603
                    cwd=RADICE, env=env, check=True)
     server = subprocess.Popen([sys.executable, "-m", "backend.app"], cwd=RADICE, env=env,
@@ -105,6 +105,22 @@ def esegui(browser, p, base: str, db: str) -> None:
     page.wait_for_load_state("networkidle")
     foto(page, "01_cartellone")
 
+    page.goto(base + "/spettacoli.html#calendario")
+    page.wait_for_load_state("networkidle")
+    foto(page, "01b_calendario", full_page=True)
+
+    # prenotazione senza account, fino al riepilogo
+    page.goto(base + "/spettacolo.html?id=7")
+    page.wait_for_load_state("networkidle")
+    page.click("#repliche button[data-id]:not([disabled])")
+    page.wait_for_selector("#settori input[name=settore]")
+    page.select_option("[data-tariffa='1']", "2")
+    page.click("#conferma")
+    page.fill("#o-nome", "Luca")
+    page.fill("#o-cognome", "Ferri")
+    page.fill("#o-email", "luca.ferri@example.com")
+    foto(page, "03b_senza_account", full_page=True)
+
     page.goto(base + "/accedi.html")
     page.fill("#l-email", SPETTATORE[0])
     page.fill("#l-password", SPETTATORE[1])
@@ -118,9 +134,11 @@ def esegui(browser, p, base: str, db: str) -> None:
     page.click("#repliche button[data-id]:not([disabled])")
     page.wait_for_selector("#settori input[name=settore]")
     page.check("#settori input[name=settore] >> nth=0")
-    page.select_option("#num-posti", "2")
-    page.select_option("#tariffa", label=page.locator("#tariffa option", has_text="Under 26").first.inner_text())
+    page.select_option("[data-tariffa='1']", "1")
+    page.select_option("[data-tariffa='2']", "1")
     foto(page, "03_prenotazione", full_page=True)
+    page.click("#conferma")
+    page.wait_for_selector("#riepilogo .totale")
     page.click("#conferma")
     page.wait_for_selector("#esito .alert-success")
     page.evaluate("document.getElementById('esito').scrollIntoView({block: 'center'})")
@@ -129,6 +147,13 @@ def esegui(browser, p, base: str, db: str) -> None:
     page.goto(base + "/area-personale.html")
     page.wait_for_load_state("networkidle")
     foto(page, "05_area_personale")
+    page.goto(base + "/notifiche.html")
+    page.wait_for_load_state("networkidle")
+    page.hover("#menu-utente")
+    foto(page, "05b_notifiche")
+    page.goto(base + "/account.html")
+    page.wait_for_load_state("networkidle")
+    foto(page, "05c_dettagli_account", full_page=True)
 
     page.goto(base + "/spettacolo.html?id=2")
     page.wait_for_load_state("networkidle")

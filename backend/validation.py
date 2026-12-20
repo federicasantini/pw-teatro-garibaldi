@@ -28,7 +28,7 @@ def richiesti(dati: dict, *campi: str) -> None:
 
 
 def testo(valore, nome: str, max_len: int = 200, obbligatorio: bool = True) -> str | None:
-   
+
     if valore is None or valore == "":
         if obbligatorio:
             raise ApiError(422, f"Il campo '{nome}' è obbligatorio")
@@ -71,8 +71,8 @@ def intero(valore, nome: str, minimo: int | None = None, massimo: int | None = N
 
 
 def importo_cent(valore, nome: str) -> int:
-    # Converte un importo in euro in centesimi 
-    
+    # Converte un importo in euro in centesimi
+
     if isinstance(valore, bool):
         raise ApiError(422, f"Il campo '{nome}' deve essere un importo")
     try:

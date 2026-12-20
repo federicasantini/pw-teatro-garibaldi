@@ -1,21 +1,26 @@
-/* Dettaglio spettacolo: repliche, prenotazione (settore e tariffa), lista d'attesa, recensioni. */
+/* Dettaglio spettacolo: prenotazione in tre passaggi (data, posti, riepilogo), lista d'attesa, recensioni. */
 (() => {
-  const id = new URLSearchParams(location.search).get("id");
+  const parametri = new URLSearchParams(location.search);
+  const id = parametri.get("id");
   const $ = (s) => document.getElementById(s);
-  let replicaScelta = null, settoriCorrenti = [], tariffe = [];
-
-  $("num-posti").innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n}</option>`).join("");
+  const MAX_POSTI = 6;
+  const PASSI = ["Data", "Posti", "Riepilogo"];
+  const CHIAVE_BOZZA = "tg_bozza_prenotazione";
+  let passo = 1, spettacolo = null, replicaScelta = null, settoriCorrenti = [], tariffe = [];
 
   async function caricaTariffe() {
     tariffe = await API.tariffe();
-    $("tariffa").innerHTML = tariffe.map((t) =>
-      `<option value="${t.id}">${UI.esc(t.nome)}${t.sconto_pct ? ` (−${t.sconto_pct}%)` : ""}</option>`).join("");
+    $("tariffe").innerHTML = tariffe.map((t) => `<div class="riga-tariffa">
+        <label for="posti-${t.id}"><strong>${UI.esc(t.nome)}</strong> <span data-prezzo="${t.id}"></span>
+          ${t.richiede_documento ? '<span class="small text-secondary d-block">Serve un documento all\'ingresso</span>' : ""}</label>
+        <select class="form-select" id="posti-${t.id}" data-tariffa="${t.id}">
+          ${[...Array(MAX_POSTI + 1).keys()].map((n) => `<option value="${n}">${n}</option>`).join("")}</select></div>`).join("");
   }
 
   async function carica() {
     try {
       if (!tariffe.length) await caricaTariffe();
-      const s = await API.spettacolo(id);
+      const s = spettacolo = await API.spettacolo(id);
       document.title = `${s.titolo} · Teatro Garibaldi`;
       $("briciola").textContent = s.titolo;
       $("genere").textContent = UI.GENERI[s.genere];
@@ -23,18 +28,23 @@
       $("sottotitolo").textContent = [s.autore, s.compagnia].filter(Boolean).join(" · ");
       $("descrizione").textContent = s.descrizione || "";
       $("durata").textContent = s.durata_minuti ? `Durata: ${s.durata_minuti} minuti circa` : "";
-      mostraRepliche(s.repliche);
+      mostraRepliche(s.repliche, s.attivo);
       $("contenuto").hidden = false;
       caricaRecensioni();
+      await riprendi();
     } catch (err) {
       UI.avviso($("messaggi"), err.message, "errore");
     }
   }
 
-  function mostraRepliche(repliche) {
+  function mostraRepliche(repliche, attivo) {
+    vaiA(1, false);
+    $("testa-passi").hidden = $("titolo-date").hidden = true;
+    if (!attivo) { $("repliche").innerHTML = '<li class="text-secondary">Spettacolo ritirato: non è più prenotabile.</li>'; return; }
     const adesso = new Date();
     const future = repliche.filter((r) => new Date(r.data_ora) > adesso && r.stato !== "conclusa");
     if (!future.length) { $("repliche").innerHTML = '<li class="text-secondary">Nessuna replica prenotabile.</li>'; return; }
+    $("testa-passi").hidden = $("titolo-date").hidden = false;
     $("repliche").innerHTML = future.map((r) => {
       const esaurito = r.posti_disponibili === 0 || r.stato === "annullata";
       const nota = r.stato === "annullata" ? '<span class="badge bg-danger">Annullata</span>'
@@ -51,32 +61,54 @@
     }).join("");
   }
 
+  // ------------------------------------------------------------ passaggi
+  function vaiA(n, sposta = true) {
+    passo = n;
+    const icona = UI.icona("check", "icon steppers-success");
+    $("passi").innerHTML = PASSI.map((nome, i) => {
+      if (i + 1 < n) return `<li class="confirmed">${nome} ${icona}<span class="visually-hidden">Confermato</span></li>`;
+      return i + 1 === n ? `<li class="active">${nome} <span class="visually-hidden">Attivo</span></li>` : `<li>${nome}</li>`;
+    }).join("");
+    $("indice-passi").textContent = `${n}/${PASSI.length}`;
+    document.querySelectorAll("[data-passo]").forEach((p) => { p.hidden = Number(p.dataset.passo) !== n; });
+    $("nav-passi").hidden = n === 1;
+    $("conferma").textContent = n < 3 ? "Avanti" : "Conferma";
+    $("dati-ospite").hidden = Boolean(API.sessione.utente());
+    if (n === 3) mostraRiepilogo();
+    // il focus sul titolo del passaggio lo annuncia agli screen reader e lo riporta in vista
+    if (sposta) document.querySelector(`[data-passo="${n}"] h3`).focus();
+  }
+  $("indietro").addEventListener("click", () => { UI.avviso($("esito"), ""); vaiA(passo - 1); });
+
   $("repliche").addEventListener("click", async (e) => {
     const attesa = e.target.closest("[data-attesa]");
     if (attesa) return entraInAttesa(Number(attesa.dataset.attesa));
     const b = e.target.closest("button[data-id]"); if (!b) return;
-    $("repliche").querySelectorAll("button[data-id]").forEach((x) => x.setAttribute("aria-pressed", x === b));
-    replicaScelta = Number(b.dataset.id);
-    UI.avviso($("esito"), "");
-    try {
-      const disp = await API.disponibilita(replicaScelta);
-      settoriCorrenti = disp.settori;
-      $("settori").innerHTML = disp.settori.map((s, i) => {
-        const perc = Math.round(100 * s.posti_occupati / s.posti_totali);
-        const libero = s.posti_disponibili > 0;
-        return `<div class="form-check settore">
-            <input type="radio" name="settore" id="settore-${s.settore_id}" value="${s.settore_id}" ${libero ? "" : "disabled"} ${i === 0 && libero ? "checked" : ""}>
-            <label for="settore-${s.settore_id}" class="settore-etichetta">
-              <span><strong>${UI.esc(s.settore)}</strong> <span class="text-secondary small">· ${s.posti_disponibili} liberi</span>
-                <span class="progress d-flex" aria-hidden="true"><span class="progress-bar bg-primary" style="width:${perc}%"></span></span></span>
-              <strong>${UI.fmtEuro(s.prezzo)}</strong>
-            </label></div>`;
-      }).join("");
-      if (!$("settori").querySelector("input:checked")) $("settori").querySelector("input:not(:disabled)")?.click();
-      $("form-prenota").hidden = false;
-      aggiornaTotale();
-    } catch (err) { UI.avviso($("esito"), err.message, "errore"); }
+    try { await scegliReplica(Number(b.dataset.id)); vaiA(2); } catch (err) { UI.avviso($("esito"), err.message, "errore"); }
   });
+
+  async function scegliReplica(replicaId) {
+    const settorePrima = settoreScelto()?.settore_id;
+    const disp = await API.disponibilita(replicaId);
+    replicaScelta = replicaId;
+    settoriCorrenti = disp.settori;
+    UI.avviso($("esito"), "");
+    $("repliche").querySelectorAll("button[data-id]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.id) === replicaId));
+    $("data-scelta").textContent = `${UI.fmtData(disp.data_ora)}, ore ${UI.fmtOra(disp.data_ora)}`;
+    const liberi = settoriCorrenti.filter((s) => s.posti_disponibili > 0);
+    const scelto = liberi.find((s) => s.settore_id === settorePrima) || liberi[0];
+    $("settori").innerHTML = settoriCorrenti.map((s) => {
+      const perc = Math.round(100 * s.posti_occupati / s.posti_totali);
+      return `<div class="form-check settore">
+          <input type="radio" name="settore" id="settore-${s.settore_id}" value="${s.settore_id}" ${s.posti_disponibili ? "" : "disabled"} ${s === scelto ? "checked" : ""}>
+          <label for="settore-${s.settore_id}" class="settore-etichetta">
+            <span><strong>${UI.esc(s.settore)}</strong> <span class="text-secondary small">· ${s.posti_disponibili} liberi</span>
+              <span class="progress d-flex" aria-hidden="true"><span class="progress-bar bg-primary" style="width:${perc}%"></span></span></span>
+            <strong>${UI.fmtEuro(s.prezzo)}</strong>
+          </label></div>`;
+    }).join("");
+    aggiornaTotale();
+  }
 
   async function entraInAttesa(replicaId) {
     if (!API.sessione.utente()) { location.href = `accedi.html?torna=${encodeURIComponent("spettacolo.html?id=" + id)}`; return; }
@@ -86,40 +118,129 @@
     } catch (err) { UI.avviso($("esito"), err.message, "errore"); }
   }
 
+  // ------------------------------------------------------ posti e totale
   // Stesso calcolo del server: prezzo in centesimi, sconto arrotondato al centesimo
   const prezzoScontatoCent = (prezzo, sconto) => Math.floor((Math.round(prezzo * 100) * (100 - sconto) + 50) / 100);
 
-  function aggiornaTotale() {
+  const settoreScelto = () => {
     const sel = $("settori").querySelector("input:checked");
-    const settore = settoriCorrenti.find((s) => String(s.settore_id) === sel?.value);
-    const tariffa = tariffe.find((t) => String(t.id) === $("tariffa").value) || { sconto_pct: 0 };
-    const cent = settore ? prezzoScontatoCent(settore.prezzo, tariffa.sconto_pct) * Number($("num-posti").value) : 0;
-    $("totale").textContent = UI.fmtEuro(cent / 100);
-    $("nota-tariffa").hidden = !tariffa.richiede_documento;
-    $("nota-tariffa").textContent = tariffa.richiede_documento
-      ? `${tariffa.nome}: ${tariffa.descrizione || ""}. All'ingresso verrà richiesto un documento.` : "";
+    return sel && settoriCorrenti.find((s) => s.settore_id === Number(sel.value));
+  };
+  const bigliettiScelti = () => tariffe
+    .map((t) => ({ tariffa: t, posti: Number($(`posti-${t.id}`).value) }))
+    .filter((b) => b.posti > 0);
+  const contaPosti = () => bigliettiScelti().reduce((n, b) => n + b.posti, 0);
+  const totaleCent = () => bigliettiScelti()
+    .reduce((n, b) => n + prezzoScontatoCent(settoreScelto().prezzo, b.tariffa.sconto_pct) * b.posti, 0);
+
+  function aggiornaTotale() {
+    const settore = settoreScelto();
+    tariffe.forEach((t) => {
+      document.querySelector(`[data-prezzo="${t.id}"]`).textContent =
+        settore ? UI.fmtEuro(prezzoScontatoCent(settore.prezzo, t.sconto_pct) / 100) : "";
+    });
+    $("totale").textContent = UI.fmtEuro(settore ? totaleCent() / 100 : 0);
   }
-  $("settori").addEventListener("change", aggiornaTotale);
-  $("num-posti").addEventListener("change", aggiornaTotale);
-  $("tariffa").addEventListener("change", aggiornaTotale);
+  for (const campo of ["settori", "tariffe"]) {
+    $(campo).addEventListener("change", () => { UI.avviso($("esito"), ""); aggiornaTotale(); });
+  }
+
+  function erroreNeiPosti() {
+    const settore = settoreScelto();
+    const posti = contaPosti();
+    if (!settore) return "Seleziona un settore";
+    if (!posti) return "Scegli almeno un biglietto";
+    if (posti > MAX_POSTI) return `Puoi prenotare al massimo ${MAX_POSTI} posti: ne hai scelti ${posti}`;
+    if (posti > settore.posti_disponibili) return `In ${settore.settore} sono rimasti ${settore.posti_disponibili} posti`;
+    return "";
+  }
+
+  function mostraRiepilogo() {
+    const settore = settoreScelto();
+    const righe = bigliettiScelti().map((b) => `<li><span>${b.posti} × ${UI.esc(b.tariffa.nome)}</span>
+        <span>${UI.fmtEuro(prezzoScontatoCent(settore.prezzo, b.tariffa.sconto_pct) * b.posti / 100)}</span></li>`).join("");
+    const ridotte = bigliettiScelti().filter((b) => b.tariffa.richiede_documento).map((b) => UI.esc(b.tariffa.nome));
+    $("riepilogo").innerHTML = `<p class="mb-1"><strong>${UI.esc(spettacolo.titolo)}</strong></p>
+      <p class="mb-3">${UI.esc($("data-scelta").textContent)}<br>${UI.esc(settore.settore)}</p>
+      <ul class="righe-riepilogo">${righe}</ul>
+      <div class="totale"><span>Totale</span><span>${UI.fmtEuro(totaleCent() / 100)}</span></div>
+      ${ridotte.length ? `<p class="small mb-0">${UI.icona("info-circle", "icon icon-xs me-1")}All'ingresso serve un documento per: ${ridotte.join(", ")}.</p>` : ""}`;
+  }
+
+  // ------------------------------------------------- bozza durante l'accesso
+  // Chi non ha ancora effettuato l'accesso ritrova le proprie scelte al ritorno dalla pagina di login
+  function salvaBozza() {
+    const posti = Object.fromEntries(bigliettiScelti().map((b) => [b.tariffa.id, b.posti]));
+    try { sessionStorage.setItem(CHIAVE_BOZZA, JSON.stringify({ id, replica: replicaScelta, settore: settoreScelto().settore_id, posti })); } catch { }
+  }
+  function leggiBozza() {
+    try {
+      const bozza = JSON.parse(sessionStorage.getItem(CHIAVE_BOZZA));
+      sessionStorage.removeItem(CHIAVE_BOZZA);
+      return bozza?.id === id ? bozza : null;
+    } catch { return null; }
+  }
+
+  const prenotabile = (replicaId) => $("repliche").querySelector(`button[data-id="${Number(replicaId)}"]:not(:disabled)`);
+
+  // All'apertura riprende la bozza oppure la data indicata nel link (calendario e home)
+  async function riprendi() {
+    const bozza = leggiBozza();
+    const replicaId = bozza?.replica ?? parametri.get("replica");
+    if (!replicaId || !prenotabile(replicaId)) return;
+    await scegliReplica(Number(replicaId));
+    if (!bozza) return vaiA(2, false);
+    const radio = $(`settore-${bozza.settore}`);
+    if (radio && !radio.disabled) radio.checked = true;
+    tariffe.forEach((t) => { $(`posti-${t.id}`).value = bozza.posti[t.id] || 0; });
+    aggiornaTotale();
+    vaiA(erroreNeiPosti() ? 2 : 3);
+  }
+
+  // ------------------------------------------------------------- conferma
+  const datiOspite = () => ({ nome: $("o-nome").value.trim(), cognome: $("o-cognome").value.trim(),
+    email: $("o-email").value.trim(), consenso_privacy: $("o-privacy").checked });
+
+  $("vai-accesso").addEventListener("click", (e) => {
+    e.preventDefault();
+    salvaBozza();
+    location.href = `accedi.html?torna=${encodeURIComponent("spettacolo.html?id=" + id)}`;
+  });
+
+  function mostraConferma(r) {
+    if (API.sessione.utente()) UI.aggiornaNonLette();
+    const uno = r.prenotazioni.length === 1;
+    $("form-prenota").hidden = true;
+    $("esito").innerHTML = `<div class="alert alert-success mt-4" role="status">
+        <h3 class="h5 alert-heading">Prenotazione confermata!</h3>
+        <p class="mb-2">${uno ? "Codice d'ingresso:" : "Un codice d'ingresso per ogni tariffa:"}</p>
+        <ul class="list-unstyled mb-2">${r.prenotazioni.map((p) => `<li class="mb-1"><strong class="codice-esito">${UI.esc(p.codice)}</strong><br>
+          ${p.num_posti} ${p.num_posti > 1 ? "posti" : "posto"} in ${UI.esc(p.settore)} · ${UI.esc(p.tariffa)} · ${UI.fmtEuro(p.importo_totale)}</li>`).join("")}</ul>
+        ${uno ? "" : `<p class="mb-2">Totale: <strong>${UI.fmtEuro(r.importo_totale)}</strong></p>`}
+        ${r.inviata_a ? `<p class="mb-2">Biglietti inviati a <strong>${UI.esc(r.inviata_a)}</strong>.</p>` : ""}
+        ${API.sessione.utente() ? '<a href="area-personale.html">Vai ai miei biglietti (con QR code)</a>'
+          : '<p class="mb-2">Conserva il codice: con la tua email ti serve per rivedere il QR code o annullare.</p><a href="prenotazione.html">Apri la prenotazione</a>'}</div>`;
+  }
 
   $("form-prenota").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!API.sessione.utente()) { location.href = `accedi.html?torna=${encodeURIComponent("spettacolo.html?id=" + id)}`; return; }
-    const sel = $("settori").querySelector("input:checked");
-    if (!sel) return UI.avviso($("esito"), "Seleziona un settore", "errore");
+    if (passo === 1) return;
+    UI.avviso($("esito"), "");
+    const problema = erroreNeiPosti();
+    if (problema) return UI.avviso($("esito"), problema, "errore");
+    if (passo === 2) return vaiA(3);
+    const ospite = API.sessione.utente() ? undefined : datiOspite();
+    if (ospite && !(ospite.nome && ospite.cognome && ospite.email)) return UI.avviso($("esito"), "Inserisci nome, cognome ed email", "errore");
     $("conferma").disabled = true;
     try {
-      const p = await API.prenota({ replica_id: replicaScelta, settore_id: Number(sel.value),
-        num_posti: Number($("num-posti").value), tariffa_id: Number($("tariffa").value) });
-      $("form-prenota").hidden = true;
-      $("esito").innerHTML = `<div class="alert alert-success mt-4" role="status">
-          <h3 class="h5 alert-heading">Prenotazione confermata!</h3>
-          <p class="mb-1">Codice d'ingresso: <strong class="codice-esito">${UI.esc(p.codice)}</strong></p>
-          <p class="mb-2">${p.num_posti} ${p.num_posti > 1 ? "posti" : "posto"} in ${UI.esc(p.settore)} · ${UI.esc(p.tariffa)} · ${UI.fmtEuro(p.importo_totale)}</p>
-          <a href="area-personale.html">Vai ai miei biglietti (con QR code)</a></div>`;
-      carica();
+      mostraConferma(await API.prenota({ ospite, replica_id: replicaScelta, settore_id: settoreScelto().settore_id,
+        biglietti: bigliettiScelti().map((b) => ({ tariffa_id: b.tariffa.id, num_posti: b.posti })) }));
     } catch (err) {
+      if (err.status === 409) {
+        // posti cambiati nel frattempo: si torna alla scelta con le disponibilità aggiornate
+        await scegliReplica(replicaScelta).catch(() => {});
+        vaiA(2);
+      } else if (err.status === 401) vaiA(3, false); // sessione scaduta: si può accedere di nuovo o prenotare senza account
       UI.avviso($("esito"), err.message, "errore");
     } finally {
       $("conferma").disabled = false;

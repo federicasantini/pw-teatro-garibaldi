@@ -2,14 +2,15 @@
 #                                           Manutenzione della piattaforma                                         #
 ####################################################################################################################
 
-# Attività periodiche della piattaforma, da pianificare (es. ogni ora) con cron su Linux/macOS o con l'Utilità di 
+# Attività periodiche della piattaforma, da pianificare (es. ogni ora) con cron su Linux/macOS o con l'Utilità di
 # pianificazione su Windows:
 
 # python -m backend.manutenzione
 
 # invia il promemoria agli spettatori con una prenotazione per il giorno dopo;
 # segna come 'conclusa' le repliche terminate;
-# cancella sessioni scadute, vecchi tentativi di accesso falliti e le voci del registro di audit oltre il periodo di 
+# rende anonimi i dati di chi ha prenotato senza account, 30 giorni dopo lo spettacolo;
+# cancella sessioni scadute, vecchi tentativi di accesso falliti e le voci del registro di audit oltre il periodo di
 # conservazione (365 giorni)
 
 from datetime import datetime, timedelta
@@ -22,6 +23,7 @@ from .notifiche import data_leggibile, invia
 ANTICIPO_PROMEMORIA = timedelta(hours=24)
 DURATA_PREDEFINITA_MIN = 120
 CONSERVAZIONE_TENTATIVI = timedelta(days=1)
+CONSERVAZIONE_OSPITI = timedelta(days=30)
 CONSERVAZIONE_AUDIT = timedelta(days=365)  # deve coincidere con il trigger audit_conservazione
 
 
@@ -67,6 +69,12 @@ def concludi_repliche() -> int:
 def pulizia() -> dict:
     ora = tempo.adesso()
     return {
+        "ospiti_anonimizzati": modifica(
+            """UPDATE utenti SET nome = 'Ospite', cognome = 'anonimo', email_ospite = NULL, consenso_privacy = 0, eliminato_il = ?
+               WHERE email_ospite IS NOT NULL AND NOT EXISTS (
+                   SELECT 1 FROM prenotazioni p JOIN repliche r ON r.id = p.replica_id
+                   WHERE p.utente_id = utenti.id AND r.data_ora > ?)""",
+            (tempo.istante(ora), tempo.minuti(ora - CONSERVAZIONE_OSPITI))),
         "sessioni_scadute": modifica("DELETE FROM sessioni WHERE scade_il <= ?", (tempo.istante(ora),)),
         "tentativi_login": modifica("DELETE FROM tentativi_login WHERE quando < ?",
                                     (tempo.istante(ora - CONSERVAZIONE_TENTATIVI),)),

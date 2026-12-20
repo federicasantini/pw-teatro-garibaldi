@@ -39,9 +39,9 @@ def test_TC03_login_errato_e_logout(client, spettatore):
 # --------------------------------------------------------------------- catalogo
 def test_TC04_cartellone_e_filtri(client):
     tutti = client.get("/api/spettacoli").get_json()
-    assert len(tutti) == 6
+    assert len(tutti) == 12
     lirica = client.get("/api/spettacoli?genere=lirica").get_json()
-    assert [s["titolo"] for s in lirica] == ["La traviata"]
+    assert [s["titolo"] for s in lirica] == ["Il barbiere di Siviglia", "La traviata"]
     assert client.get("/api/spettacoli?q=Goldoni").get_json()[0]["titolo"] == "La locandiera"
 
 

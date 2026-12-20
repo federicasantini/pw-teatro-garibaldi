@@ -113,7 +113,7 @@ def ip_client() -> str:
 def verifica_tentativi(email: str) -> None:
 
     # Blocca temporaneamente l'accesso dopo troppi tentativi falliti (per account e per indirizzo IP)
-    
+
     da = tempo.istante(tempo.adesso() - FINESTRA_TENTATIVI)
     per_email = query_one("SELECT COUNT(*) AS n FROM tentativi_login WHERE email = ? AND quando > ?",
                           (email, da))["n"]
@@ -130,6 +130,11 @@ def verifica_tentativi(email: str) -> None:
 def registra_tentativo_fallito(email: str) -> None:
     execute("INSERT INTO tentativi_login (email, ip, quando) VALUES (?, ?, ?)",
             (email, ip_client(), tempo.istante()))
+
+
+def elimina_altre_sessioni(utente_id: int, token: str) -> None:
+    # Chiude gli accessi su altri dispositivi e mantiene quello in uso
+    modifica("DELETE FROM sessioni WHERE utente_id = ? AND token_hash <> ?", (utente_id, hash_token(token)))
 
 
 def azzera_tentativi(email: str) -> None:

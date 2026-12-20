@@ -65,6 +65,25 @@ SPETTACOLI = [
      "Valzer, polke e ouverture dalla tradizione viennese e italiana per salutare il nuovo anno.", 90),
     ("Le avventure di Pinocchio", "da Carlo Collodi", "Teatro Piccolo Mondo", "ragazzi",
      "Burattini, musica dal vivo e narrazione per i più piccoli (età consigliata 5-10 anni).", 60),
+    ("Il berretto a sonagli", "Luigi Pirandello", "Teatro dell'Ascolto", "prosa",
+     "Lo scrivano Ciampa difende il proprio onore davanti a uno scandalo che tutto il paese "
+     "vorrebbe mettere a tacere. Una commedia amara sulle apparenze.", 100),
+    ("Pierino e il lupo", "Sergej Prokof'ev", "Ensemble Garibaldi", "ragazzi",
+     "Una fiaba musicale in cui ogni personaggio ha la voce di uno strumento dell'orchestra.", 50),
+    ("Canti del Mediterraneo", "AA.VV.", "Ensemble Garibaldi", "musica",
+     "Un viaggio tra le musiche popolari delle due sponde, con voci, corde e percussioni.", 80),
+    ("Il barbiere di Siviglia", "Gioachino Rossini", "Orchestra e Coro Città Aperta", "lirica",
+     "Figaro aiuta il Conte d'Almaviva a conquistare Rosina, sotto gli occhi del geloso Don Bartolo.", 155),
+    ("Carmen", "Georges Bizet", "Balletto Giovane Italia", "danza",
+     "La storia di Carmen e Don José raccontata dalla danza, sulle musiche dell'opera di Bizet.", 85),
+    ("L'avaro", "Molière", "Compagnia Stabile del Garibaldi", "prosa",
+     "Arpagone ama il denaro più dei propri figli: quando la sua cassetta sparisce, la casa va sottosopra.", 115),
+]
+
+# Programmazione di ogni spettacolo: (primo giorno rispetto a oggi, giorni tra una replica e l'altra, numero di repliche)
+PROGRAMMAZIONE = [
+    (-40, 2, 4), (-24, 2, 4), (-8, 2, 4), (8, 2, 4), (24, 2, 4), (40, 2, 4),
+    (4, 7, 3), (9, 7, 2), (13, 7, 2), (19, 7, 2), (22, 7, 2), (35, 7, 3),
 ]
 
 COMMENTI = {
@@ -144,9 +163,9 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
         cur.execute("INSERT INTO spettacoli (titolo, autore, compagnia, genere, descrizione, durata_minuti, creato_il) "
                     "VALUES (?, ?, ?, ?, ?, ?, ?)", (titolo, autore, comp, genere, descr, durata, ts(oggi - timedelta(days=90))))
         sid = cur.lastrowid
-        inizio = -40 + idx * 16
-        for k in range(4):
-            giorno = inizio + k * 2
+        inizio, passo, num_repliche = PROGRAMMAZIONE[idx]
+        for k in range(num_repliche):
+            giorno = inizio + k * passo
             while giorno in giorni_occupati:
                 giorno += 1
             giorni_occupati.add(giorno)
@@ -157,7 +176,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                         (sid, sala_id, quando.strftime("%Y-%m-%dT%H:%M"), stato))
             rid = cur.lastrowid
             repliche.append((rid, sid, quando, stato, genere))
-            if genere == "musica" and k == 0:
+            if titolo == "Concerto di Capodanno" and k == 0:
                 # serata speciale (Capodanno) con listino maggiorato
                 for sett_id, _, prezzo in settori:
                     listino[(rid, sett_id)] = prezzo + 700

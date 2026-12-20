@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spettacolo · Teatro Garibaldi</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/bootstrap-italia/css/bootstrap-italia.min.css">
   <link rel="stylesheet" href="vendor/design-tokens-italia/variables.css">
   <link rel="stylesheet" href="css/fonts.css">
@@ -14,62 +15,81 @@
   <main id="principale" class="container my-5">
     <nav aria-label="Percorso di navigazione" class="breadcrumb-container">
       <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="index.html">Cartellone</a><span class="separator">/</span></li>
+        <li class="breadcrumb-item"><a href="spettacoli.html">Spettacoli</a><span class="separator">/</span></li>
         <li class="breadcrumb-item active" aria-current="page" id="briciola">Spettacolo</li>
       </ol>
     </nav>
     <div id="messaggi"></div>
-    <div class="row g-3 g-lg-5" id="contenuto" hidden>
-      <div class="col-lg-7">
+    <div class="row g-3 g-lg-5 griglia-spettacolo" id="contenuto" hidden>
+      <div class="col-12">
         <span class="badge bg-primary mb-2" id="genere"></span>
         <h1 id="titolo"></h1>
         <p class="lead" id="sottotitolo"></p>
         <p id="descrizione"></p>
         <p class="text-secondary" id="durata"></p>
-
-        <section class="mt-5" aria-labelledby="titolo-recensioni">
-          <h2 class="h4" id="titolo-recensioni">Recensioni del pubblico</h2>
-          <div id="riepilogo-voti" class="text-secondary mb-3"></div>
-          <div id="form-feedback-wrap"></div>
-          <div id="recensioni"></div>
-        </section>
       </div>
 
-      <div class="col-lg-5">
+      <div class="col-12 area-prenota">
         <aside class="card shadow rounded pannello-prenota" aria-labelledby="titolo-prenota">
           <div class="card-body p-4">
             <h2 class="h4" id="titolo-prenota">Prenota</h2>
-            <h3 class="h6 mt-4">1. Scegli la data</h3>
-            <ul class="elenco-repliche" id="repliche"></ul>
-            <form id="form-prenota" class="mt-4" hidden>
-              <fieldset>
-                <legend class="h6">2. Scegli il settore</legend>
-                <div id="settori"></div>
-              </fieldset>
-              <div class="row mt-4">
-                <div class="col-sm-5">
-                  <div class="select-wrapper">
-                    <label for="num-posti">3. Posti</label>
-                    <select id="num-posti"></select>
-                  </div>
+            <form id="form-prenota" class="steppers" novalidate>
+              <div class="steppers-header" id="testa-passi">
+                <ul id="passi"></ul>
+                <span class="steppers-index" id="indice-passi" aria-hidden="true"></span>
+              </div>
+              <div class="steppers-content">
+                <div data-passo="1">
+                  <h3 class="h6" tabindex="-1" id="titolo-date">1 di 3 · Scegli la data</h3>
+                  <ul class="elenco-repliche" id="repliche"></ul>
                 </div>
-                <div class="col-sm-7">
-                  <div class="select-wrapper">
-                    <label for="tariffa">4. Tariffa</label>
-                    <select id="tariffa"></select>
-                  </div>
+                <div data-passo="2" hidden>
+                  <h3 class="h6" tabindex="-1">2 di 3 · Scegli i posti</h3>
+                  <p class="text-secondary" id="data-scelta"></p>
+                  <fieldset>
+                    <legend class="h6">Settore</legend>
+                    <div id="settori"></div>
+                  </fieldset>
+                  <fieldset class="mt-4">
+                    <legend class="h6">Biglietti <span class="fw-normal small text-secondary">(massimo 6 per replica)</span></legend>
+                    <div id="tariffe"></div>
+                  </fieldset>
+                  <div class="totale mt-3"><span>Totale</span><span id="totale" aria-live="polite">0,00 €</span></div>
+                </div>
+                <div data-passo="3" hidden>
+                  <h3 class="h6" tabindex="-1">3 di 3 · Controlla e conferma</h3>
+                  <div id="riepilogo"></div>
+                  <fieldset class="mt-4" id="dati-ospite" hidden>
+                    <legend class="h6">I tuoi dati</legend>
+                    <p class="small mb-5">Hai un account? <a href="accedi.html" id="vai-accesso">Accedi</a> e ritrovi qui le tue scelte.</p>
+                    <div class="form-group"><label for="o-nome">Nome</label><input type="text" id="o-nome" class="form-control" autocomplete="given-name" maxlength="100"></div>
+                    <div class="form-group"><label for="o-cognome">Cognome</label><input type="text" id="o-cognome" class="form-control" autocomplete="family-name" maxlength="100"></div>
+                    <div class="form-group mb-3"><label for="o-email">Email</label><input type="email" id="o-email" class="form-control" autocomplete="email" aria-describedby="o-email-aiuto">
+                      <small id="o-email-aiuto" class="form-text">I biglietti sono legati a questo indirizzo: controllalo bene.</small></div>
+                    <div class="form-check">
+                      <input id="o-privacy" type="checkbox">
+                      <label for="o-privacy">Ho letto l'<a href="privacy.html" target="_blank">informativa sulla privacy</a> e acconsento al trattamento dei dati personali.</label>
+                    </div>
+                  </fieldset>
+                  <p class="small text-secondary mt-3">Pagamento in biglietteria. Annullamento gratuito fino a 24 ore prima.</p>
                 </div>
               </div>
-              <p class="small text-secondary mt-2 mb-0" id="nota-tariffa" hidden></p>
-              <div class="totale mt-3"><span>Totale</span><span id="totale">0,00 €</span></div>
-              <button type="submit" class="btn btn-primary w-100" id="conferma">Conferma prenotazione</button>
-              <p class="small text-secondary mt-3 mb-0">Pagamento in biglietteria. Massimo 6 posti per persona e per replica.
-                Annullamento gratuito fino a 24 ore prima.</p>
+              <div class="steppers-nav" id="nav-passi" hidden>
+                <button type="button" class="btn btn-outline-primary btn-sm steppers-btn-prev" id="indietro">Indietro</button>
+                <button type="submit" class="btn btn-primary btn-sm steppers-btn-confirm" id="conferma">Avanti</button>
+              </div>
             </form>
             <div id="esito"></div>
           </div>
         </aside>
       </div>
+
+      <section class="col-12 mt-5 area-recensioni" aria-labelledby="titolo-recensioni">
+        <h2 class="h4" id="titolo-recensioni">Recensioni del pubblico</h2>
+        <div id="riepilogo-voti" class="text-secondary mb-3"></div>
+        <div id="form-feedback-wrap"></div>
+        <div id="recensioni"></div>
+      </section>
     </div>
   </main>
 

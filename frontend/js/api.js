@@ -83,7 +83,13 @@ const API = (() => {
     me: () => richiesta("GET", "/auth/me"),
     esportaDati: () => scarica("/auth/me/dati", "teatro-garibaldi-miei-dati.json"),
     eliminaAccount: (password) => richiesta("DELETE", "/auth/me", { password }),
+    modificaProfilo: (dati) => richiesta("PATCH", "/auth/me", dati),
+    cambiaPassword: (dati) => richiesta("PUT", "/auth/me/password", dati),
+    // notifiche
     notifiche: () => richiesta("GET", "/notifiche"),
+    nonLette: () => richiesta("GET", "/notifiche/non-lette"),
+    segnaLetta: (id) => richiesta("PATCH", `/notifiche/${id}`),
+    segnaTutteLette: () => richiesta("POST", "/notifiche/lette"),
     // catalogo
     spettacoli: (filtri) => richiesta("GET", "/spettacoli" + qs(filtri)),
     spettacolo: (id) => richiesta("GET", `/spettacoli/${id}`),
@@ -99,6 +105,8 @@ const API = (() => {
     // prenotazioni
     prenota: (dati) => richiesta("POST", "/prenotazioni", dati),
     prenotazioni: (filtri) => richiesta("GET", "/prenotazioni" + qs(filtri)),
+    prenotazioneOspite: (dati) => richiesta("POST", "/prenotazioni/ospite", dati),
+    annullaOspite: (dati) => richiesta("POST", "/prenotazioni/ospite/annulla", dati),
     annullaPrenotazione: (id) => richiesta("DELETE", `/prenotazioni/${id}`),
     checkIn: (codice) => richiesta("POST", "/prenotazioni/check-in", { codice }),
     qrCode: (id) => richiesta("GET", `/prenotazioni/${id}/qr`, undefined, "blob"),

@@ -2,11 +2,11 @@
 #                                         Rilevamento delle anomalie                                              #
 ####################################################################################################################
 
-# Regole di rilevamento: 
+# Regole di rilevamento:
 # individuano comportamenti sospetti a partire dal registro di audit e generano un avviso per gli admin
 
 # Ogni regola è una interrogazione di conteggio sugli eventi recenti
-# Un alert NON è automaticamente un "incidente significativo" ai sensi della NIS2: è un segnale che una persona 
+# Un alert NON è automaticamente un "incidente significativo" ai sensi della NIS2: è un segnale che una persona
 # deve valutare (vedi docs/nis2.md)
 
 # Tabella esplicativa delle regole di rilevamento e dei criteri di attivazione:
@@ -45,7 +45,7 @@ def _conta(sql: str, params) -> int:
 
 
 def crea_avviso(regola: str, gravita: str, soggetto: str, descrizione: str) -> bool:
-   
+
     # Crea l'avviso e avvisa gli amministratori
     # Restituisce false se esisteva già
 
@@ -66,7 +66,7 @@ def crea_avviso(regola: str, gravita: str, soggetto: str, descrizione: str) -> b
 def controlla(evento: dict) -> None:
 
     # Applica le regole pertinenti all'evento appena registrato
-    
+
     azione, esito = evento["azione"], evento["esito"]
 
     if azione == "accesso.bloccato":

@@ -28,15 +28,18 @@
 .it-footer .logo-teatro { width: var(--it-icon-size-l); height: var(--it-icon-size-l); }
 @media (max-width: 991.98px) { .logo-teatro { width: var(--it-icon-size-l); height: var(--it-icon-size-l); } }
 .it-header-slim-wrapper .dropdown-menu { min-width: 220px; }
-.it-header-slim-wrapper .dropdown-item.btn-link { width: 100%; text-align: left; border: 0; background: none; }
+/* il kit dà ai pulsanti della fascia lo sfondo scuro: "Esci" deve sembrare una voce del menu */
+#esci, #esci:hover { width: 100%; text-align: left; border: 0; background: none; color: var(--it-color-text-primary); }
+#esci:hover span { text-decoration: underline; }
+#zona-utente .dropdown-menu .badge, #zona-utente .dropdown-menu .badge span { color: var(--it-color-text-inverse); }
 
-/* ---------------------------------------------------------------- hero */
-.sipario { background: linear-gradient(135deg, var(--it-color-background-primary-muted), var(--it-color-background-primary)); }
-.sipario-stagione {
-  color: var(--it-color-text-inverse); text-transform: uppercase;
-  font-weight: var(--it-font-weight-semibold); font-size: var(--it-caption-font-size);
-  margin-bottom: var(--it-spacing-xxs);
-}
+#menu-utente .rounded-icon { position: relative; overflow: visible; }
+#menu-utente .contatore { position: absolute; top: calc(-1 * var(--it-spacing-xxs)); left: calc(-1 * var(--it-spacing-xxs)); }
+
+/* ---------------------------------------------------------- notifiche */
+.riga-notifica { display: flex; align-items: center; gap: var(--it-spacing-xs); }
+.riga-notifica .icon { flex: none; }
+.riga-notifica.letta { font-weight: var(--it-font-weight-regular); }
 
 /* ------------------------------------------------------------- filtri */
 .filtri-genere { display: flex; flex-wrap: wrap; gap: var(--it-spacing-xxs); justify-content: flex-end; }
@@ -50,14 +53,61 @@
   font-family: var(--it-font-serif), Georgia, serif; font-size: var(--it-font-size-4); text-transform: uppercase;
 }
 /* Una famiglia di colore dei token per genere: il testo bianco supera 4,5:1 su tutto il gradiente */
-.locandina.prosa   { background: linear-gradient(135deg, var(--it-color-blue-20), var(--it-color-blue-40)); }
-.locandina.lirica  { background: linear-gradient(135deg, var(--it-color-slate-20), var(--it-color-slate-44)); }
-.locandina.danza   { background: linear-gradient(135deg, var(--it-color-teal-20), var(--it-color-teal-26)); }
-.locandina.musica  { background: linear-gradient(135deg, var(--it-color-seagreen-14), var(--it-color-seagreen-24)); }
-.locandina.ragazzi { background: linear-gradient(135deg, var(--it-color-orange-20), var(--it-color-orange-30)); }
+:is(.locandina, .evento, .campione).prosa { background: linear-gradient(135deg, var(--it-color-blue-20), var(--it-color-blue-40)); }
+:is(.locandina, .evento, .campione).lirica { background: linear-gradient(135deg, var(--it-color-slate-20), var(--it-color-slate-44)); }
+:is(.locandina, .evento, .campione).danza { background: linear-gradient(135deg, var(--it-color-teal-20), var(--it-color-teal-26)); }
+:is(.locandina, .evento, .campione).musica { background: linear-gradient(135deg, var(--it-color-seagreen-14), var(--it-color-seagreen-24)); }
+:is(.locandina, .evento, .campione).ragazzi { background: linear-gradient(135deg, var(--it-color-orange-20), var(--it-color-orange-30)); }
 .stelle { display: inline-flex; vertical-align: middle; }
 
+/* ------------------------------------------------- carosello della home */
+/* frecce dentro il contenitore: con i valori del kit uscirebbero dallo schermo su alcune larghezze */
+#carosello-date .splide__arrows { left: 0; right: 0; }
+/* con il mouse le frecce compaiono al passaggio del cursore o con il focus da tastiera; su touch sono sempre visibili */
+@media (hover: hover) {
+  #carosello-date .splide__arrows { opacity: 0; transition: opacity .2s; }
+  #carosello-date:hover .splide__arrows,
+  #carosello-date:focus-within .splide__arrows { opacity: 1; }
+}
+
+/* --------------------------------------------------------- calendario */
+.calendario-testa { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--it-spacing-s); }
+.calendario-testa h2::first-letter { text-transform: uppercase; }
+.calendario { width: var(--it-sizing-full); table-layout: fixed; border-collapse: collapse; }
+.calendario th { padding: var(--it-spacing-xxs); text-align: center; }
+.calendario th abbr { text-decoration: none; }
+.calendario td {
+  height: 7rem; vertical-align: top; padding: var(--it-spacing-3xs);
+  border: var(--it-border-base) solid var(--it-color-border-subtle);
+}
+.calendario .numero { display: inline-block; min-width: 1.75rem; text-align: center; font-size: var(--it-label-font-size-s); }
+.calendario .oggi .numero { background: var(--it-color-background-primary); color: var(--it-color-text-inverse); border-radius: var(--it-radius-smooth); }
+.calendario .giorno-esteso { display: none; }
+.evento {
+  display: block; margin-top: var(--it-spacing-3xs); padding: var(--it-spacing-3xs) var(--it-spacing-xxs);
+  border-radius: var(--it-radius-smooth); font-size: var(--it-label-font-size-s); line-height: 1.3;
+  overflow-wrap: anywhere; color: var(--it-color-text-inverse); text-decoration: none;
+}
+a.evento:hover { color: var(--it-color-text-inverse); text-decoration: underline; }
+.evento.passato, a.evento.passato:hover, .evento.annullato { background: var(--it-color-background-muted); color: var(--it-color-text-base); }
+.legenda-generi { display: flex; flex-wrap: wrap; gap: var(--it-spacing-s); list-style: none; padding: 0; margin: var(--it-spacing-s) 0 0; font-size: var(--it-label-font-size-s); }
+.campione { display: inline-block; width: 1rem; height: 1rem; margin-right: var(--it-spacing-3xs); vertical-align: text-bottom; border-radius: var(--it-radius-smooth); }
+/* su mobile la griglia diventa un elenco dei soli giorni con spettacoli */
+@media (max-width: 767.98px) {
+  .calendario, .calendario tbody, .calendario tr, .calendario td { display: block; }
+  .calendario thead, .calendario .vuoto, .calendario .numero { display: none; }
+  .calendario td { height: auto; border-width: 0 0 var(--it-border-base); padding: var(--it-spacing-xs) 0; }
+  .calendario .giorno-esteso { display: block; font-weight: var(--it-font-weight-semibold); }
+  .evento { font-size: var(--it-font-size-4); padding: var(--it-spacing-xxs) var(--it-spacing-xs); }
+}
+
 /* ------------------------------------------------- pagina spettacolo */
+/* su mobile: descrizione, prenotazione, recensioni; su desktop la prenotazione sta nella colonna destra */
+@media (min-width: 992px) {
+  .griglia-spettacolo { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; }
+  .griglia-spettacolo .area-prenota { grid-column: 2; grid-row: 1 / span 2; }
+  .griglia-spettacolo .area-recensioni { grid-column: 1; }
+}
 .pannello-prenota { position: sticky; top: var(--it-spacing-s); border-top: var(--it-border-thick) solid var(--it-color-border-primary); }
 .elenco-repliche { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--it-spacing-xxs); }
 
@@ -102,6 +152,23 @@
   display: flex; justify-content: space-between; font-size: var(--it-font-size-5); font-weight: var(--it-font-weight-bold);
   padding: var(--it-spacing-xs) 0; border-top: var(--it-border-base) dashed var(--it-color-border-subtle);
 }
+/* stepper del kit dentro il riquadro: senza ombre e con spazi ridotti per stare nella colonna */
+.pannello-prenota .steppers-header, .pannello-prenota .steppers-nav { box-shadow: none; padding: 0; }
+.pannello-prenota .steppers-header { height: auto; margin: var(--it-spacing-xs) 0 var(--it-spacing-s); }
+.pannello-prenota .steppers-nav { height: auto; margin-top: var(--it-spacing-s); gap: var(--it-spacing-xs); }
+.pannello-prenota .steppers-nav .btn { white-space: nowrap; }
+.pannello-prenota .steppers-nav .steppers-btn-confirm { padding: var(--it-spacing-xxs) var(--it-spacing-s); }
+.pannello-prenota legend { padding: 0; }
+.pannello-prenota .steppers-content h3:focus { outline: none; }
+@media (min-width: 992px) { .pannello-prenota .steppers-header li { padding: var(--it-spacing-xxs) var(--it-spacing-xs); } }
+.riga-tariffa {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--it-spacing-s);
+  padding: var(--it-spacing-xxs) 0; border-bottom: var(--it-border-base) solid var(--it-color-border-subtle);
+}
+.riga-tariffa label { position: static; transform: none; margin: 0; padding: 0; font-size: var(--it-font-size-4); }
+.riga-tariffa select { width: 5rem; flex: none; }
+.righe-riepilogo { list-style: none; padding: 0; margin: 0 0 var(--it-spacing-xxs); }
+.righe-riepilogo li { display: flex; justify-content: space-between; }
 .codice-esito { font-family: var(--it-font-mono), monospace; font-size: var(--it-font-size-5); }
 .recensione { border-top: var(--it-border-base) solid var(--it-color-border-subtle); padding: var(--it-spacing-s) 0; }
 .recensione:first-child { border-top: 0; }

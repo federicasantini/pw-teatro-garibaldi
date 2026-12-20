@@ -38,7 +38,8 @@ const UI = (() => {
     const voce = (href, testo, nomeIcona) => `<li class="nav-item">
         <a class="nav-link${qui === href ? " active" : ""}" href="${href}"${qui === href ? ' aria-current="page"' : ""}>
           ${icona(nomeIcona, "icon icon-sm me-1 d-lg-none")}<span>${testo}</span></a></li>`;
-    let menu = voce("index.html", "Home", "calendar");
+    let menu = voce("index.html", "Home", "pa");
+    menu += voce("spettacoli.html", "Spettacoli", "calendar");
     menu += voce("il-teatro.html", "Il Teatro", "info-circle");
     menu += voce("biglietteria.html", "Biglietteria", "clock");
     if (utente) {
@@ -47,16 +48,19 @@ const UI = (() => {
     }
 
     const zonaUtente = utente
-      ? `<div class="nav-item dropdown">
+      ? `<div class="nav-item dropdown" id="zona-utente">
           <button class="btn btn-primary btn-icon btn-full dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="menu-utente">
-            <span class="rounded-icon">${icona("user", "icon icon-primary")}</span>
-            <span class="d-none d-lg-block">${esc(utente.nome)} ${esc(utente.cognome || "")}</span>
+            <span class="rounded-icon">${icona("user", "icon icon-primary")}<span class="badge bg-danger contatore" data-non-lette hidden></span></span>
+            <span class="visually-hidden">Menu utente</span>
+            <span class="d-none d-lg-block" id="nome-utente">${esc(utente.nome)} ${esc(utente.cognome || "")}</span>
             ${icona("expand", "icon icon-white d-none d-lg-block")}
           </button>
           <div class="dropdown-menu dropdown-menu-end" aria-labelledby="menu-utente">
             <div class="link-list-wrapper"><ul class="link-list">
-              <li><a class="dropdown-item list-item" href="area-personale.html"><i class="fa-solid fa-ticket me-1" aria-hidden="true"></i><span>I miei biglietti</span></a></li>
-              ${utente.ruolo !== "spettatore" ? '<li><a class="dropdown-item list-item" href="gestione.html"><span>Area gestione</span></a></li>' : ""}
+              <li><a class="dropdown-item list-item" href="area-personale.html">${icona("card", "icon icon-sm icon-primary me-1")}<span>I miei biglietti</span></a></li>
+              <li><a class="dropdown-item list-item" href="notifiche.html">${icona("mail", "icon icon-sm icon-primary me-1")}<span>Notifiche</span> <span class="badge bg-danger" data-non-lette hidden></span></a></li>
+              <li><a class="dropdown-item list-item" href="account.html">${icona("user", "icon icon-sm icon-primary me-1")}<span>Dettagli account</span></a></li>
+              ${utente.ruolo !== "spettatore" ? '<li><a class="dropdown-item list-item" href="gestione.html">${icona("settings", "icon icon-sm icon-primary me-1")}<span>Area gestione</span></a></li>' : ""}
               <li><span class="divider"></span></li>
               <li><button type="button" class="dropdown-item list-item btn-link" id="esci">${icona("logout", "icon icon-sm icon-primary me-1")}<span>Esci</span></button></li>
             </ul></div>
@@ -64,7 +68,8 @@ const UI = (() => {
         </div>`
       : `<a class="btn btn-primary btn-icon btn-full" href="accedi.html">
           <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
-          <span class="d-none d-lg-block" style="font-size: 0.825rem; padding-left: 5px;">Area personale</span></a>`;
+          <span class="d-none d-lg-block" style="font-size: 0.825rem; padding-left: 5px;">Area personale</span>
+          <span class="visually-hidden d-lg-none">Area personale</span></a>`;
 
     const el = document.createElement("div");
     el.innerHTML = `
@@ -130,6 +135,38 @@ const UI = (() => {
       API.sessione.cancella();
       location.href = "index.html";
     });
+    if (utente) { apriAlPassaggio(); aggiornaNonLette(); }
+  }
+
+  // Con il mouse il menu utente si apre al passaggio del cursore; tastiera e touch usano il clic del kit
+  function apriAlPassaggio() {
+    const zona = document.getElementById("zona-utente");
+    const bottone = document.getElementById("menu-utente");
+    const tendina = () => window.bootstrap.Dropdown.getOrCreateInstance(bottone);
+    let sopra = false, chiusura;
+    zona.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(chiusura);
+      sopra = true;
+      tendina().show();
+    });
+    zona.addEventListener("pointerleave", (e) => {
+      if (e.pointerType !== "mouse") return;
+      sopra = false;
+      chiusura = setTimeout(() => tendina().hide(), 250);
+    });
+    // il clic sul pulsante non deve richiudere il menu appena aperto; Esc invece lo chiude sempre
+    bottone.addEventListener("hide.bs.dropdown", (e) => { if (sopra) e.preventDefault(); });
+    window.addEventListener("keydown", () => { sopra = false; }, true);
+  }
+
+  async function aggiornaNonLette() {
+    let n = 0;
+    try { n = (await API.nonLette()).non_lette; } catch { }
+    document.querySelectorAll("[data-non-lette]").forEach((el) => {
+      el.hidden = !n;
+      el.innerHTML = `${n > 9 ? "9+" : n}<span class="visually-hidden"> notifiche non lette</span>`;
+    });
   }
 
   // FOOTER
@@ -161,8 +198,9 @@ const UI = (() => {
                 <div class="col-lg-4 col-md-4 pb-2">
                   <h4><span class="text-white">Servizi online</span></h4>
                   <div class="link-list-wrapper"><ul class="footer-list link-list clearfix">
-                    <li><a class="list-item" href="index.html">Spettacoli e prenotazioni</a></li>
+                    <li><a class="list-item" href="spettacoli.html">Spettacoli e prenotazioni</a></li>
                     <li><a class="list-item" href="area-personale.html">I miei biglietti</a></li>
+                    <li><a class="list-item" href="prenotazione.html">Prenotazione senza account</a></li>
                     <li><a class="list-item" href="accedi.html">Accedi o registrati</a></li>
                   </ul></div>
                 </div>
@@ -220,6 +258,42 @@ const UI = (() => {
     window.bootstrap.Notification.getOrCreateInstance(el).show(3500);
   }
 
+  // Card di uno spettacolo (home e pagina Spettacoli); con passato = true mostra l'ultima data andata in scena
+  function schedaSpettacolo(s, passato = false) {
+    const prenotabile = !passato && s.prossima_replica;
+    let quando = "Nessuna replica in programma";
+    if (passato) {
+      quando = `${icona("calendar", "icon icon-xs me-1")}Ultima replica: ${fmtData(s.ultima_replica, { weekday: undefined })}`;
+    } else if (s.prossima_replica) {
+      quando = `${icona("calendar", "icon icon-xs me-1")}${fmtData(s.prossima_replica, { year: undefined })} · ore ${fmtOra(s.prossima_replica)}`;
+    }
+    const voto = s.voto_medio
+      ? `${stelle(s.voto_medio)} <span class="small text-secondary">${String(s.voto_medio).replace(".", ",")} (${s.num_recensioni})</span>`
+      : '<span class="small text-secondary">Nessuna recensione</span>';
+    return `<div class="col-12 col-md-6 col-lg-4">
+        <div class="card-wrapper card-space">
+          <article class="card card-bg shadow-sm rounded scheda-spettacolo">
+            <div class="locandina ${esc(s.genere)}" aria-hidden="true">${GENERI[s.genere] || ""}</div>
+            <div class="card-body">
+              <div class="category-top">
+                <span class="category">${GENERI[s.genere] || ""}</span>
+                <span class="data">${s.durata_minuti ? `${s.durata_minuti} min` : ""}</span>
+              </div>
+              <h3 class="card-title h5">${esc(s.titolo)}</h3>
+              <p class="card-text font-sans-serif">${esc(s.autore || "")}${s.compagnia ? " · " + esc(s.compagnia) : ""}</p>
+              <p class="card-text font-sans-serif small mb-2">${quando}</p>
+              <div class="mb-4">${voto}</div>
+              <a class="read-more" href="spettacolo.html?id=${s.id}">
+                <span class="text">${prenotabile ? "Prenota" : "Dettagli"}</span>
+                <span class="visually-hidden">${esc(s.titolo)}</span>
+                ${icona("arrow-right", "icon")}
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>`;
+  }
+
   //Finestra modale di conferma del kit
   function conferma(testo, { titolo = "Conferma", ok = "Conferma", pericolo = false } = {}) {
     let el = document.getElementById("modale-conferma");
@@ -264,5 +338,5 @@ const UI = (() => {
   testata();
   piede();
 
-  return { GENERI, icona, esc, fmtData, fmtOra, fmtEuro, fmtNum, stelle, avviso, toast, conferma, richiediAccesso };
+  return { GENERI, icona, esc, fmtData, fmtOra, fmtEuro, fmtNum, stelle, schedaSpettacolo, avviso, toast, conferma, richiediAccesso, aggiornaNonLette };
 })();

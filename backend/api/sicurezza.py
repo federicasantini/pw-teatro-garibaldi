@@ -47,7 +47,7 @@ def registro():
 @bp.get("/avvisi")
 @login_richiesto("admin")
 def avvisi():
-    
+
     # Avvisi di sicurezza
     solo_aperti = request.args.get("stato", "aperti") == "aperti"
     return jsonify(query_all(

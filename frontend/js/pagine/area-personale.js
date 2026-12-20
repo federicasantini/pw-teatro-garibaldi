@@ -1,4 +1,4 @@
-/* Area personale: biglietti con QR code, lista d'attesa, messaggi (accordion) e diritti sui dati personali. */
+/* Area personale: biglietti con QR code e liste d'attesa. */
 (() => {
   const utente = UI.richiediAccesso();
   if (!utente) return;
@@ -41,7 +41,7 @@
     const future = elenco.filter((p) => new Date(p.data_ora) >= adesso).reverse();
     const passate = elenco.filter((p) => new Date(p.data_ora) < adesso);
     $("future").innerHTML = future.length ? future.map((p) => biglietto(p, true)).join("")
-      : vuoto('Nessuna prenotazione in programma. <a href="index.html">Scopri il cartellone</a>');
+      : vuoto('Nessuna prenotazione in programma. <a href="spettacoli.html">Scopri gli spettacoli</a>');
     $("passate").innerHTML = passate.length ? passate.map((p) => biglietto(p, false)).join("") : vuoto("Nessuno spettacolo passato.");
     caricaQr();
   }
@@ -58,22 +58,8 @@
       </div></div>`).join("");
   }
 
-  async function caricaNotifiche() {
-    const elenco = await API.notifiche();
-    $("notifiche").innerHTML = elenco.length ? elenco.map((n) => `<div class="accordion-item">
-        <h3 class="accordion-header" id="intest-${n.id}">
-          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#notifica-${n.id}"
-            aria-expanded="false" aria-controls="notifica-${n.id}">${UI.esc(n.oggetto)}</button>
-        </h3>
-        <div id="notifica-${n.id}" class="accordion-collapse collapse" role="region" aria-labelledby="intest-${n.id}">
-          <div class="accordion-body"><p class="small text-secondary mb-2">${UI.fmtData(n.creata_il, { weekday: undefined })}</p>
-            <p class="mb-0">${UI.esc(n.corpo).replace(/\n/g, "<br>")}</p></div>
-        </div></div>`).join("")
-      : vuoto("Nessun messaggio.");
-  }
-
   async function carica() {
-    try { await Promise.all([caricaBiglietti(), caricaAttesa(), caricaNotifiche()]); } catch (err) { errore(err); }
+    try { await Promise.all([caricaBiglietti(), caricaAttesa()]); } catch (err) { errore(err); }
   }
 
   document.addEventListener("click", async (e) => {
@@ -83,24 +69,11 @@
       const ok = await UI.conferma("La prenotazione verrà annullata e i posti torneranno disponibili.",
         { titolo: "Annullare la prenotazione?", ok: "Annulla prenotazione", pericolo: true });
       if (!ok) return;
-      try { await API.annullaPrenotazione(annulla.dataset.annulla); UI.toast("Prenotazione annullata"); carica(); } catch (err) { errore(err); }
+      try { await API.annullaPrenotazione(annulla.dataset.annulla); UI.toast("Prenotazione annullata"); UI.aggiornaNonLette(); carica(); } catch (err) { errore(err); }
     }
     if (esci) {
       try { await API.esciDaAttesa(esci.dataset.esciAttesa); UI.toast("Sei uscito dalla lista d'attesa"); carica(); } catch (err) { errore(err); }
     }
-  });
-
-  $("scarica-dati").addEventListener("click", async () => {
-    try { await API.esportaDati(); } catch (err) { errore(err); }
-  });
-
-  $("form-elimina").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      await API.eliminaAccount($("pw-elimina").value);
-      API.sessione.cancella();
-      location.href = "index.html";
-    } catch (err) { UI.avviso($("esito-elimina"), err.message, "errore"); }
   });
 
   carica();

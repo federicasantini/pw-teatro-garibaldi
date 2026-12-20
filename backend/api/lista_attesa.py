@@ -23,13 +23,14 @@ def posti_liberi(replica_id: int) -> int:
 
 
 def notifica_posti_liberati(replica_id: int) -> int:
-    # Dopo un annullamento vengono avvisati in ordine di iscrizione gli utenti in lista d'attesa la cui richiesta rientra nei posti tornati disponibili 
+    # Dopo un annullamento vengono avvisati in ordine di iscrizione gli utenti in lista d'attesa
+    # la cui richiesta rientra nei posti tornati disponibili
     # Non si prenota al posto dell'utente
-    
+
     replica = query_one(
-        """SELECT r.data_ora, r.stato, s.titolo FROM repliche r JOIN spettacoli s ON s.id = r.spettacolo_id
+        """SELECT r.data_ora, r.stato, s.titolo, s.attivo FROM repliche r JOIN spettacoli s ON s.id = r.spettacolo_id
            WHERE r.id = ?""", (replica_id,))
-    if not replica or replica["stato"] != "programmata" or replica["data_ora"] <= tempo.minuti():
+    if not replica or not replica["attivo"] or replica["stato"] != "programmata" or replica["data_ora"] <= tempo.minuti():
         return 0
     liberi = posti_liberi(replica_id)
     avvisati = 0
@@ -55,9 +56,12 @@ def iscriviti(rid):
     dati = corpo_json()
     num_posti = intero(dati.get("num_posti", 1), "num_posti", 1, 6)
     utente = utente_corrente()
-    replica = query_one("SELECT * FROM repliche WHERE id = ?", (rid,))
+    replica = query_one("""SELECT r.*, s.attivo FROM repliche r JOIN spettacoli s ON s.id = r.spettacolo_id
+                           WHERE r.id = ?""", (rid,))
     if not replica:
         raise ApiError(404, "Replica non trovata")
+    if not replica["attivo"]:
+        raise ApiError(409, "Lo spettacolo è stato ritirato e non è più prenotabile")
     if replica["stato"] != "programmata" or replica["data_ora"] <= tempo.minuti():
         raise ApiError(409, "La replica non è prenotabile")
     if posti_liberi(rid) >= num_posti:

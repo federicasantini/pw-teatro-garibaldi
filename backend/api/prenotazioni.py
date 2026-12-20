@@ -13,11 +13,12 @@ from flask import Blueprint, Response, jsonify, request
 
 from .. import tempo
 from ..audit import registra
-from ..auth import is_staff, login_richiesto, utente_corrente
+from ..auth import is_staff, login_richiesto, registra_tentativo_fallito, utente_corrente, verifica_tentativi
 from ..db import execute, modifica, query_all, query_one, transazione
 from ..errors import ApiError
 from ..notifiche import data_leggibile, invia
-from ..validation import corpo_json, intero, richiesti, testo
+from ..posta import raggiungibile
+from ..validation import corpo_json, email_valida, intero, richiesti, testo
 from .lista_attesa import notifica_posti_liberati
 
 bp = Blueprint("prenotazioni", __name__)
@@ -37,7 +38,7 @@ SELECT_PRENOTAZIONE = """
            p.stato, p.data_prenotazione, p.annullata_il, p.check_in_il,
            r.data_ora, r.stato AS stato_replica, r.spettacolo_id, s.titolo, s.durata_minuti,
            se.nome AS settore, t.nome AS tariffa, t.richiede_documento,
-           u.nome || ' ' || u.cognome AS intestatario, u.email
+           u.nome || ' ' || u.cognome AS intestatario, COALESCE(u.email_ospite, u.email) AS email
     FROM prenotazioni p
     JOIN repliche r   ON r.id = p.replica_id
     JOIN spettacoli s ON s.id = r.spettacolo_id
@@ -67,31 +68,85 @@ def tariffe():
            FROM tariffe WHERE attiva = 1 ORDER BY sconto_pct, id"""))
 
 
+def _leggi_biglietti(dati: dict) -> list[tuple[dict, int]]:
+    # Coppie (tariffa, numero di posti): da `biglietti` per più tariffe insieme, oppure da `tariffa_id` e `num_posti`
+
+    if "biglietti" in dati:
+        voci = dati["biglietti"]
+        if not isinstance(voci, list) or not voci or not all(isinstance(v, dict) for v in voci):
+            raise ApiError(422, "Il campo 'biglietti' deve essere un elenco di {tariffa_id, num_posti}")
+    else:
+        richiesti(dati, "num_posti")
+        voci = [dati]
+
+    biglietti = []
+    for voce in voci:
+        num_posti = intero(voce.get("num_posti"), "num_posti", 1, MAX_POSTI_PER_PRENOTAZIONE)
+        if voce.get("tariffa_id") in (None, ""):
+            tariffa = query_one("SELECT * FROM tariffe WHERE codice = 'INTERO'")
+        else:
+            tariffa = query_one("SELECT * FROM tariffe WHERE id = ? AND attiva = 1",
+                                (intero(voce["tariffa_id"], "tariffa_id", 1),))
+            if not tariffa:
+                raise ApiError(422, "Tariffa non valida")
+        if any(tariffa["id"] == t["id"] for t, _ in biglietti):
+            raise ApiError(422, "Ogni tariffa può comparire una sola volta")
+        biglietti.append((tariffa, num_posti))
+    if sum(n for _, n in biglietti) > MAX_POSTI_PER_PRENOTAZIONE:
+        raise ApiError(422, f"Puoi prenotare al massimo {MAX_POSTI_PER_PRENOTAZIONE} posti alla volta")
+    return biglietti
+
+
+def _leggi_ospite(dati) -> dict:
+    # Dati di chi prenota senza accedere: l'email serve per inviare i biglietti
+    # Può essere anche quella di un account, ma senza login la prenotazione non viene collegata a quell'account
+
+    if not isinstance(dati, dict):
+        raise ApiError(422, "Il campo 'ospite' deve contenere nome, cognome ed email")
+    richiesti(dati, "nome", "cognome", "email")
+    ospite = {"nome": testo(dati["nome"], "nome", 100), "cognome": testo(dati["cognome"], "cognome", 100),
+              "email": email_valida(dati["email"])}
+    if dati.get("consenso_privacy") is not True:
+        raise ApiError(422, "È necessario accettare l'informativa sulla privacy")
+    return ospite
+
+
+def _registra_ospite(ospite: dict) -> int:
+    # Riga senza credenziali: l'indirizzo in `email` è fittizio e la password non è valida, quindi non può accedere
+    return execute(
+        """INSERT INTO utenti (nome, cognome, email, password_hash, consenso_privacy, data_registrazione, email_ospite)
+           VALUES (?, ?, ?, '!', 1, ?, ?)""",
+        (ospite["nome"], ospite["cognome"], f"ospite-{secrets.token_hex(12)}@anonimo.invalid", tempo.istante(),
+         ospite["email"]))
+
+
 @bp.post("/prenotazioni")
-@login_richiesto()
 def crea_prenotazione():
-    dati = corpo_json()
-    richiesti(dati, "replica_id", "settore_id", "num_posti")
+    # Prenota un utente autenticato oppure, senza account, chi indica i propri dati nel campo `ospite`
+    # Con più tariffe viene creato un biglietto per tariffa, ognuno con il proprio codice d'ingresso:
+    # la riduzione si verifica solo su chi ne ha diritto e ogni biglietto si può annullare da solo
+
+    utente = utente_corrente()
+    dati = corpo_json() if utente or request.is_json else {}
+    if utente is None and "ospite" not in dati:
+        raise ApiError(401, "Autenticazione richiesta")
+    richiesti(dati, "replica_id", "settore_id")
     replica_id = intero(dati["replica_id"], "replica_id", 1)
     settore_id = intero(dati["settore_id"], "settore_id", 1)
-    num_posti = intero(dati["num_posti"], "num_posti", 1, MAX_POSTI_PER_PRENOTAZIONE)
-    utente = utente_corrente()
-
-    if dati.get("tariffa_id") in (None, ""):
-        tariffa = query_one("SELECT * FROM tariffe WHERE codice = 'INTERO'")
-    else:
-        tariffa = query_one("SELECT * FROM tariffe WHERE id = ? AND attiva = 1",
-                            (intero(dati["tariffa_id"], "tariffa_id", 1),))
-        if not tariffa:
-            raise ApiError(422, "Tariffa non valida")
+    biglietti = _leggi_biglietti(dati)
+    num_posti = sum(n for _, n in biglietti)
+    ospite = None if utente else _leggi_ospite(dati["ospite"])
 
     # La transazione con lock immediato rende atomiche la verifica della disponibilità
     # e l'inserimento: due richieste concorrenti non possono vendere gli stessi posti
 
     with transazione():
-        replica = query_one("SELECT * FROM repliche WHERE id = ?", (replica_id,))
+        replica = query_one("""SELECT r.*, s.attivo FROM repliche r JOIN spettacoli s ON s.id = r.spettacolo_id
+                               WHERE r.id = ?""", (replica_id,))
         if not replica:
             raise ApiError(404, "Replica non trovata")
+        if not replica["attivo"]:
+            raise ApiError(409, "Lo spettacolo è stato ritirato e non è più prenotabile")
         if replica["stato"] != "programmata":
             raise ApiError(409, "La replica non è prenotabile")
         if replica["data_ora"] <= tempo.minuti():
@@ -103,9 +158,9 @@ def crea_prenotazione():
             raise ApiError(422, "Il settore indicato non appartiene alla sala della replica")
 
         gia_prenotati = query_one(
-            """SELECT COALESCE(SUM(num_posti), 0) AS n FROM prenotazioni
-               WHERE utente_id = ? AND replica_id = ? AND stato <> 'annullata'""",
-            (utente["id"], replica_id))["n"]
+            f"""SELECT COALESCE(SUM(p.num_posti), 0) AS n FROM prenotazioni p JOIN utenti u ON u.id = p.utente_id
+                WHERE {'u.email_ospite' if ospite else 'u.id'} = ? AND p.replica_id = ? AND p.stato <> 'annullata'""",
+            (ospite["email"] if ospite else utente["id"], replica_id))["n"]
         residui = MAX_POSTI_PER_UTENTE_REPLICA - gia_prenotati
         if num_posti > residui:
             raise ApiError(409, f"Puoi prenotare al massimo {MAX_POSTI_PER_UTENTE_REPLICA} posti "
@@ -117,32 +172,49 @@ def crea_prenotazione():
             raise ApiError(409, f"Posti insufficienti nel settore {occ['settore']}",
                            {"posti_disponibili": liberi})
 
-        codice = _nuovo_codice()
-        while query_one("SELECT 1 FROM prenotazioni WHERE codice = ?", (codice,)):
+        uid = _registra_ospite(ospite) if ospite else utente["id"]
+        creati = []
+        for tariffa, posti in biglietti:
             codice = _nuovo_codice()
-
-        unitario = prezzo_scontato(occ["prezzo_cent"], tariffa["sconto_pct"])
-        pid = execute(
-            """INSERT INTO prenotazioni (codice, utente_id, replica_id, settore_id, tariffa_id, num_posti,
-                                         prezzo_unitario_cent, importo_cent, data_prenotazione)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (codice, utente["id"], replica_id, settore_id, tariffa["id"], num_posti,
-             unitario, unitario * num_posti, tempo.istante()),
-        )
+            while query_one("SELECT 1 FROM prenotazioni WHERE codice = ?", (codice,)):
+                codice = _nuovo_codice()
+            unitario = prezzo_scontato(occ["prezzo_cent"], tariffa["sconto_pct"])
+            creati.append(execute(
+                """INSERT INTO prenotazioni (codice, utente_id, replica_id, settore_id, tariffa_id, num_posti,
+                                             prezzo_unitario_cent, importo_cent, data_prenotazione)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (codice, uid, replica_id, settore_id, tariffa["id"], posti,
+                 unitario, unitario * posti, tempo.istante()),
+            ))
         # chi prenota esce dalla lista d'attesa di quella replica
-        modifica("DELETE FROM lista_attesa WHERE utente_id = ? AND replica_id = ?", (utente["id"], replica_id))
+        modifica("DELETE FROM lista_attesa WHERE utente_id = ? AND replica_id = ?", (uid, replica_id))
 
-    pren = leggi_prenotazione(pid)
-    nota_doc = (f"\nTariffa {pren['tariffa']}: all'ingresso porta un documento per aver diritto alla riduzione"
-                if pren["richiede_documento"] else "")
-    invia(utente["id"], f"Prenotazione confermata: {pren['titolo']}",
-          f"Ciao {utente['nome']},\nla tua prenotazione è confermata!\n\n"
-          f"Spettacolo: {pren['titolo']}\nData: {data_leggibile(pren['data_ora'])}\n"
-          f"Posti: {num_posti} in {pren['settore']} ({pren['tariffa']})\n"
-          f"Importo: € {pren['importo_totale']:.2f} (da pagare in biglietteria)\n"
-          f"Codice d'ingresso: {pren['codice']}{nota_doc}\n\n"
-          f"Il QR code del biglietto è nella tua area personale.")
-    return jsonify(pren), 201
+    prenotazioni = [leggi_prenotazione(pid) for pid in creati]
+    _avvisa_conferma((ospite or utente)["nome"], prenotazioni, bool(ospite))
+    if "biglietti" not in dati:
+        return jsonify(prenotazioni[0]), 201
+    email = prenotazioni[0]["email"]
+    return jsonify({"prenotazioni": prenotazioni, "num_posti": num_posti, "inviata_a": email if raggiungibile(email) else None,
+                    "importo_totale": round(sum(p["importo_totale"] for p in prenotazioni), 2)}), 201
+
+
+def _avvisa_conferma(nome: str, prenotazioni: list[dict], ospite: bool) -> None:
+    # Un solo messaggio anche quando i biglietti sono più di uno
+
+    prima = prenotazioni[0]
+    righe = "\n".join(f"- {p['num_posti']} x {p['tariffa']}: € {p['importo_totale']:.2f}, codice d'ingresso {p['codice']}"
+                      for p in prenotazioni)
+    ridotte = [p["tariffa"] for p in prenotazioni if p["richiede_documento"]]
+    nota_doc = (f"\nAll'ingresso porta un documento per aver diritto alla riduzione: {', '.join(ridotte)}"
+                if ridotte else "")
+    dove = ("Per rivedere i biglietti o annullarli apri «Prenotazione senza account» sul sito e inserisci codice ed email."
+            if ospite else "Il QR code di ogni biglietto è anche nella tua area personale.")
+    invia(prima["utente_id"], f"Prenotazione confermata: {prima['titolo']}",
+          f"Ciao {nome},\nla tua prenotazione è confermata!\n\n"
+          f"Spettacolo: {prima['titolo']}\nData: {data_leggibile(prima['data_ora'])}\n"
+          f"Settore: {prima['settore']}\n{righe}\n"
+          f"Totale: € {sum(p['importo_totale'] for p in prenotazioni):.2f} (da pagare in biglietteria){nota_doc}\n\n"
+          f"{dove}", codici=[p["codice"] for p in prenotazioni])
 
 
 @bp.get("/prenotazioni")
@@ -180,6 +252,14 @@ def annulla(pren: dict, motivo: str | None = None) -> bool:
     return True
 
 
+def _verifica_annullabile(pren: dict, staff: bool = False) -> None:
+    if pren["stato"] != "confermata":
+        raise ApiError(409, "La prenotazione non è annullabile")
+    limite = datetime.fromisoformat(pren["data_ora"]) - timedelta(hours=ORE_LIMITE_ANNULLAMENTO)
+    if tempo.adesso() > limite and not staff:
+        raise ApiError(409, f"L'annullamento è possibile fino a {ORE_LIMITE_ANNULLAMENTO} ore prima dello spettacolo")
+
+
 @bp.delete("/prenotazioni/<int:pid>")
 @login_richiesto()
 def annulla_prenotazione(pid):
@@ -190,16 +270,43 @@ def annulla_prenotazione(pid):
     staff = is_staff(utente)
     if pren["utente_id"] != utente["id"] and not staff:
         raise ApiError(403, "Non puoi annullare prenotazioni di altri utenti")
-    if pren["stato"] != "confermata":
-        raise ApiError(409, "La prenotazione non è annullabile")
-    limite = datetime.fromisoformat(pren["data_ora"]) - timedelta(hours=ORE_LIMITE_ANNULLAMENTO)
-    if tempo.adesso() > limite and not staff:
-        raise ApiError(409, f"L'annullamento è possibile fino a {ORE_LIMITE_ANNULLAMENTO} ore prima dello spettacolo")
+    _verifica_annullabile(pren, staff)
     da_staff = pren["utente_id"] != utente["id"]
     if not annulla(pren, "Annullamento effettuato dalla biglietteria" if da_staff else None):
         raise ApiError(409, "La prenotazione non è annullabile")
     if da_staff:
         registra("prenotazioni.annullata_da_staff", oggetto=f"prenotazione:{pid}", dettagli={"codice": pren["codice"]})
+    return "", 204
+
+
+# ------------------------------------------------- Prenotazioni senza account
+def _prenotazione_ospite() -> dict:
+    # Codice ed email insieme fanno da credenziale: stesso limite di tentativi del login e messaggio generico
+
+    dati = corpo_json()
+    richiesti(dati, "codice", "email")
+    codice, email = testo(dati["codice"], "codice", 20).upper(), email_valida(dati["email"])
+    verifica_tentativi(email)
+    pren = query_one(SELECT_PRENOTAZIONE + " WHERE p.codice = ? AND u.email_ospite = ?", (codice, email))
+    if not pren:
+        registra_tentativo_fallito(email)
+        raise ApiError(404, "Nessuna prenotazione senza account con questo codice e questa email")
+    return pren
+
+
+@bp.post("/prenotazioni/ospite")
+def leggi_ospite():
+    pren = _prenotazione_ospite()
+    qr = segno.make(pren["codice"], error="m").svg_data_uri(scale=6, border=2, dark="#241a17")
+    return jsonify({**pren, "qr": qr})
+
+
+@bp.post("/prenotazioni/ospite/annulla")
+def annulla_ospite():
+    pren = _prenotazione_ospite()
+    _verifica_annullabile(pren)
+    if not annulla(pren):
+        raise ApiError(409, "La prenotazione non è annullabile")
     return "", 204
 
 
@@ -257,7 +364,7 @@ def check_in():
 
     # Aggiornamento condizionato: se due varchi leggono lo stesso codice nello stesso
     # istante, solo uno trova ancora lo stato 'confermata' e convalida l'ingresso
-    
+
     if not modifica("UPDATE prenotazioni SET stato = 'utilizzata', check_in_il = ? WHERE id = ? AND stato = 'confermata'",
                     (tempo.istante(ora), pren["id"])):
         rifiuta(409, "Prenotazione già utilizzata", leggi_prenotazione(pren["id"]))

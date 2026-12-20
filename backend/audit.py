@@ -4,11 +4,11 @@
 
 # Ogni azione rilevante per la sicurezza viene:
 # 1) salvata nella tabella `registro_audit` (consultabile dagli admin, a sola aggiunta);
-# 2) scritta come riga JSON nel file di log di sicurezza (data/log/sicurezza.log), pronto per essere letto da 
+# 2) scritta come riga JSON nel file di log di sicurezza (data/log/sicurezza.log), pronto per essere letto da
 #    eventuali strumenti di monitoraggio;
 # 3) passata alle regole di rilevamento (modulo rilevamento.py) che possono generare un alert
 
-# Principio di minimizzazione: 
+# Principio di minimizzazione:
 # a) si registrano gli eventi di sicurezza e le azioni dello staff, non le attività degli spettatori;
 # b) non si registrano mai password o token.
 

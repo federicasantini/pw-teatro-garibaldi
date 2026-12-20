@@ -12,6 +12,6 @@ digraph UC {
     uc7 [label="Convalidare ingresso\n(check-in)"]; uc8 [label="Gestire spettacoli\ne repliche"]; uc9 [label="Consultare dashboard KPI"];
     uc10 [label="Gestire utenti e ruoli"]; uc11 [label="Iscriversi alla\nlista d'attesa"];
     uc12 [label="Esportare o cancellare\ni propri dati (GDPR)"]; uc13 [label="Esportare i dati\nin CSV"]; }
-  V -> uc1; V -> uc2; V -> uc3; S -> uc4; S -> uc5; S -> uc6; S -> uc11; S -> uc12;
+  V -> uc1; V -> uc2; V -> uc3; V -> uc4; V -> uc5; S -> uc6; S -> uc11; S -> uc12;
   O -> uc7; O -> uc8; O -> uc9; O -> uc13; A -> uc10;
 }

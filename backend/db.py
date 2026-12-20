@@ -23,7 +23,7 @@ def connetti(percorso: str) -> sqlite3.Connection:
 def get_db() -> sqlite3.Connection:
     # Restituisce la connessione associata alla richiesta HTTP corrente
     # Una connessione per richiesta, aperta al primo utilizzo e chiusa al termine della richiesta
-    
+
     if "db" not in g:
         g.db = connetti(current_app.config["DATABASE"])
     return g.db
@@ -59,7 +59,7 @@ def modifica(sql: str, params=()) -> int:
     # Esegue UPDATE/DELETE e restituisce il numero di righe coinvolte
     # Serve per gli aggiornamenti condizionati: se due richieste concorrenti tentano la stessa transizione,
     # solo una modifica la riga e l'altra ottiene 0
-    
+
     return get_db().execute(sql, params).rowcount
 
 
@@ -67,13 +67,15 @@ def modifica(sql: str, params=()) -> int:
 def transazione():
     # Transazione con lock di scrittura immediato (BEGIN IMMEDIATE)
     # Viene impedito l'overbooking
-    
+
     conn = get_db()
+    gia_accodate = len(g.get("posta", []))
     conn.execute("BEGIN IMMEDIATE")
     try:
         yield conn
     except BaseException:
         conn.execute("ROLLBACK")
+        del g.get("posta", [])[gia_accodate:]  # niente email per operazioni annullate
         raise
     else:
         conn.execute("COMMIT")

@@ -9,9 +9,10 @@
 
 # Come funziona:
 # a) il backup usa l'API di backup di SQLite che copia il database anche mentre il server è in funzione;
-# b) per ogni backup viene salvata l'impronta SHA-256 (file .sha256): se il file viene alterato o si corrompe, 
+# b) per ogni backup viene salvata l'impronta SHA-256 (file .sha256): se il file viene alterato o si corrompe,
 #    la verifica se ne accorge;
-# c) vengono conservati gli ultimi 14 backup (predefinito 14, configurabile con --conserva): i backup più vecchi vengono eliminati;
+# c) vengono conservati gli ultimi 14 backup (predefinito 14, configurabile con --conserva):
+#    i backup più vecchi vengono eliminati;
 # d) prima del ripristino, il database attuale viene salvato in una copia di sicurezza;
 # e) creazione e il ripristino vengono annotati nel registro di audit
 
@@ -125,9 +126,9 @@ def verifica_backup(percorso: str | Path) -> tuple[bool, str]:
 
 def ripristina(percorso: str | Path, db_path: str = DB_PREDEFINITO,
                cartella: str = CARTELLA_PREDEFINITA) -> Path | None:
-    
+
     # Ripristina un backup verificato e restituisce la copia di sicurezza del db sostituito
-    
+
     ok, motivo = verifica_backup(percorso)
     if not ok:
         raise ValueError(f"Ripristino annullato: {motivo}")

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from . import db
+from . import db, posta
 from .api import catalogo, dashboard, feedback, lista_attesa, prenotazioni, sicurezza, utenti
 from .audit import configura_log
 from .errors import registra_gestori
@@ -20,6 +20,7 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 # MIME type: fissa i tipi per non dipendere dalla configurazione del computer su windows
 mimetypes.add_type("text/javascript", ".js")
 mimetypes.add_type("text/css", ".css")
+mimetypes.add_type("image/svg+xml", ".svg")
 
 # CSP - Content Security Policy: solo risorse dello stesso sito, no script inline né script esterni
 CSP = "; ".join([
@@ -29,6 +30,7 @@ CSP = "; ".join([
     "font-src 'self' data:",
     "img-src 'self' data: blob:",
     "connect-src 'self'",
+    "frame-src https://maps.google.com https://www.google.com",  # mappa in il-teatro.html, caricata solo su richiesta
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -51,6 +53,7 @@ def create_app(config: dict | None = None) -> Flask:
         DATABASE=os.environ.get("TG_DATABASE", str(BASE_DIR / "data" / "teatro.db")),
         LOG_DIR=os.environ.get("TG_LOG_DIR", str(BASE_DIR / "data" / "log")),
         MAX_CONTENT_LENGTH=64 * 1024,
+        SMTP=posta.impostazioni(),
     )
     if config:
         app.config.update(config)
@@ -64,6 +67,7 @@ def create_app(config: dict | None = None) -> Flask:
         app.register_blueprint(modulo.bp, url_prefix="/api")
 
     app.teardown_appcontext(db.close_db)
+    app.teardown_appcontext(posta.spedisci_accodate)
     registra_gestori(app)
 
     @app.after_request

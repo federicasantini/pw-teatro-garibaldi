@@ -10,7 +10,7 @@ digraph G {
     router [label="Routing /api/*\nBlueprint"];
     sic [label="Sicurezza\nauth.py (token hash, RBAC,\nlimite tentativi) · validation.py\nintestazioni CSP"];
     logica [label="Logica applicativa\nutenti/GDPR · catalogo · prenotazioni (QR)\nlista d'attesa · feedback · dashboard (CSV)"];
-    notif [label="Notifiche\nnotifiche.py\n(posta in uscita simulata)"];
+    notif [label="Notifiche\nnotifiche.py · posta.py\n(pagina Notifiche, email SMTP)"];
     audit [label="Sicurezza operativa\naudit.py · rilevamento.py\n(registro, log JSON, avvisi)\nbackup.py"];
     logica -> audit; audit -> dal;
     manut [label="Manutenzione periodica\nmanutenzione.py\n(promemoria, chiusura repliche)", style="rounded,filled,dashed"];

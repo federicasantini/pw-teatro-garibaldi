@@ -2,12 +2,13 @@
 #                                           Gestione di data e ora                                              #
 ####################################################################################################################
 
-# Tutte le date dell'applicazione sono espresse nell'ora locale del teatro (fuso Europe/Rome, configurabile con TG_FUSO_ORARIO) 
-# e memorizzate come testo ISO 8601 senza fuso: 'YYYY-MM-DDTHH:MM:SS' per gli istanti (registrazioni, prenotazioni, sessioni) e 'YYYY-MM-DDTHH:MM' per l'orario degli spettacoli
+# Tutte le date dell'applicazione sono espresse nell'ora locale del teatro (fuso Europe/Rome, configurabile con TG_FUSO_ORARIO)
+# e memorizzate come testo ISO 8601 senza fuso: 'YYYY-MM-DDTHH:MM:SS' per gli istanti (registrazioni, prenotazioni,
+# sessioni) e 'YYYY-MM-DDTHH:MM' per l'orario degli spettacoli
 # I confronti tra stringhe nel database sono confronti cronologici e non si mescolano più UTC
 # (datetime('now') di SQLite) e ora locale
 
-# Le funzioni vanno richiamate come `tempo.adesso()` 
+# Le funzioni vanno richiamate come `tempo.adesso()`
 # i test "spostano l'orologio" con monkeypatch
 
 import os

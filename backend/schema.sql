@@ -41,7 +41,8 @@ CREATE TABLE utenti (
                        CHECK (ruolo IN ('spettatore', 'operatore', 'admin')),
     consenso_privacy   INTEGER NOT NULL DEFAULT 0 CHECK (consenso_privacy IN (0, 1)),
     data_registrazione TEXT    NOT NULL,
-    eliminato_il       TEXT                       -- account cancellato e anonimizzato (GDPR art. 17)
+    eliminato_il       TEXT,                      -- account cancellato e anonimizzato (GDPR art. 17)
+    email_ospite       TEXT                       -- solo per chi prenota senza account: recapito dei biglietti
 );
 
 -- Sessioni autenticate - viene memorizzato solo l'hash SHA-256 del token
@@ -194,7 +195,8 @@ CREATE TABLE notifiche (
     destinatario TEXT    NOT NULL,
     oggetto      TEXT    NOT NULL,
     corpo        TEXT    NOT NULL,
-    creata_il    TEXT    NOT NULL
+    creata_il    TEXT    NOT NULL,
+    letta_il     TEXT                             -- NULL finché l'utente non la apre
 );
 CREATE INDEX idx_notifiche_utente ON notifiche(utente_id, creata_il);
 

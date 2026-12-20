@@ -48,7 +48,8 @@ def dashboard():
     ora = tempo.minuti()
     kpi = query_one(
         f"""SELECT
-             (SELECT COUNT(*) FROM utenti WHERE ruolo = 'spettatore' AND eliminato_il IS NULL) AS spettatori_registrati,
+             (SELECT COUNT(*) FROM utenti WHERE ruolo = 'spettatore' AND eliminato_il IS NULL
+                  AND email_ospite IS NULL) AS spettatori_registrati,
              (SELECT COUNT(*) FROM prenotazioni WHERE {VALIDA})                     AS prenotazioni_valide,
              (SELECT COALESCE(SUM(num_posti), 0) FROM prenotazioni WHERE {VALIDA})  AS biglietti_emessi,
              (SELECT COALESCE(SUM(importo_cent), 0) FROM prenotazioni WHERE {VALIDA}) AS incasso_cent,

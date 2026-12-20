@@ -11,9 +11,10 @@ import pytest
 from backend import manutenzione, tempo
 from backend.seed import seed
 
-from .conftest import accedi_come, disponibilita_settore, nuovo_utente, prima_replica_futura
+from .conftest import accedi_come, disponibilita_settore, login, nuovo_utente, prima_replica_futura
 
-PAGINE = ("index.html", "spettacolo.html", "accedi.html", "area-personale.html", "gestione.html", "privacy.html",
+PAGINE = ("index.html", "il-teatro.html", "biglietteria.html", "spettacoli.html", "spettacolo.html", "accedi.html",
+          "area-personale.html", "notifiche.html", "account.html", "gestione.html", "prenotazione.html", "privacy.html",
           "accessibilita.html")
 
 
@@ -185,7 +186,7 @@ def test_TC26c_design_kit_servito_localmente(client):
         assert 'href="vendor/bootstrap-italia/css/bootstrap-italia.min.css"' in html, pagina
         assert 'src="vendor/bootstrap-italia/js/bootstrap-italia.bundle.min.js"' in html, pagina
         assert 'href="vendor/design-tokens-italia/variables.css"' in html, pagina
-        assert not re.search(r'(?:src|href)="(?:https?:)?//', html), pagina
+        assert not re.search(r'<(?!a\b)[^>]*(?:src|href)="(?:https?:)?//', html), pagina
     for risorsa in ("vendor/bootstrap-italia/css/bootstrap-italia.min.css",
                     "vendor/bootstrap-italia/js/bootstrap-italia.bundle.min.js",
                     "vendor/bootstrap-italia/svg/sprites.svg",
@@ -399,3 +400,211 @@ def test_TC39_overbooking_con_richieste_concorrenti(app, client, db):
     assert esiti.count(201) == 5 and esiti.count(409) == 7
     finale = disponibilita_settore(client, rep["id"], "Platea")
     assert finale["posti_disponibili"] == 0 and finale["posti_occupati"] == finale["posti_totali"]
+
+
+def test_spettacolo_ritirato_non_prenotabile(client, db, admin, spettatore):
+    """Uno spettacolo ritirato non accetta prenotazioni né iscrizioni in lista d'attesa."""
+    rep = prima_replica_futura(client)
+    settore = disponibilita_settore(client, rep["id"], "Platea")
+    assert client.delete(f"/api/spettacoli/{rep['spettacolo_id']}", headers=admin).status_code == 204
+    r = client.post("/api/prenotazioni", headers=spettatore, json={
+        "replica_id": rep["id"], "settore_id": settore["settore_id"], "num_posti": 1})
+    assert r.status_code == 409 and "ritirato" in r.get_json()["errore"]
+    riempi_replica(db, rep["id"])
+    r = client.post(f"/api/repliche/{rep['id']}/lista-attesa", headers=spettatore, json={"num_posti": 1})
+    assert r.status_code == 409 and "ritirato" in r.get_json()["errore"]
+
+
+def test_ultima_replica_esclude_future_e_annullate(client, db):
+    """ultima_replica è l'ultima data andata in scena: non conta le repliche future né quelle annullate."""
+    adesso = tempo.minuti()
+    sid = db.execute("SELECT spettacolo_id FROM repliche WHERE stato = 'conclusa' ORDER BY data_ora LIMIT 1").fetchone()[0]
+
+    def ultima():
+        return next(s for s in client.get("/api/spettacoli").get_json() if s["id"] == sid)["ultima_replica"]
+
+    prima = ultima()
+    assert prima and prima < adesso
+    db.execute("UPDATE repliche SET stato = 'annullata' WHERE spettacolo_id = ? AND data_ora = ?", (sid, prima))
+    dopo = ultima()
+    assert dopo is None or dopo < prima
+
+
+def test_prenotazione_con_piu_tariffe(client, spettatore):
+    """Un biglietto per tariffa, ognuno con il proprio codice, e un solo messaggio di conferma."""
+    rep = prima_replica_futura(client)
+    settore = disponibilita_settore(client, rep["id"], "Platea")
+    prima = len(client.get("/api/notifiche", headers=spettatore).get_json())
+    r = client.post("/api/prenotazioni", headers=spettatore, json={
+        "replica_id": rep["id"], "settore_id": settore["settore_id"],
+        "biglietti": [{"tariffa_id": 1, "num_posti": 2}, {"tariffa_id": 4, "num_posti": 1}]})
+    assert r.status_code == 201
+    dati = r.get_json()
+    assert [(p["tariffa"], p["num_posti"], p["importo_totale"]) for p in dati["prenotazioni"]] == [
+        ("Intero", 2, 56.0), ("Ragazzi under 14", 1, 14.0)]
+    assert dati["num_posti"] == 3 and dati["importo_totale"] == 70.0
+    codici = {p["codice"] for p in dati["prenotazioni"]}
+    assert len(codici) == 2
+    messaggi = client.get("/api/notifiche", headers=spettatore).get_json()
+    assert len(messaggi) == prima + 1 and all(c in messaggi[0]["corpo"] for c in codici)
+    dopo = disponibilita_settore(client, rep["id"], "Platea")
+    assert dopo["posti_disponibili"] == settore["posti_disponibili"] - 3
+
+
+@pytest.mark.parametrize("biglietti", [
+    [], "due", [1], [{"tariffa_id": 1}], [{"tariffa_id": 999, "num_posti": 1}],
+    [{"tariffa_id": 1, "num_posti": 4}, {"tariffa_id": 2, "num_posti": 3}],  # più di 6 in totale
+    [{"tariffa_id": 1, "num_posti": 1}, {"tariffa_id": 1, "num_posti": 1}],  # tariffa ripetuta
+])
+def test_biglietti_non_validi(client, spettatore, biglietti):
+    rep = prima_replica_futura(client)
+    r = client.post("/api/prenotazioni", headers=spettatore,
+                    json={"replica_id": rep["id"], "settore_id": 1, "biglietti": biglietti})
+    assert r.status_code == 422
+
+
+def test_piu_tariffe_tutto_o_niente(client, db, spettatore):
+    """Se i posti non bastano per tutti i biglietti non ne viene creato nessuno."""
+    rep = prima_replica_futura(client)
+    riempi_replica(db, rep["id"], lascia_liberi=2)
+    settore = next(s for s in client.get(f"/api/repliche/{rep['id']}/disponibilita").get_json()["settori"]
+                   if s["posti_disponibili"])
+    prima = db.execute("SELECT COUNT(*) FROM prenotazioni").fetchone()[0]
+    r = client.post("/api/prenotazioni", headers=spettatore, json={
+        "replica_id": rep["id"], "settore_id": settore["settore_id"],
+        "biglietti": [{"tariffa_id": 1, "num_posti": 2}, {"tariffa_id": 4, "num_posti": 1}]})
+    assert r.status_code == 409
+    assert db.execute("SELECT COUNT(*) FROM prenotazioni").fetchone()[0] == prima
+
+
+# ------------------------------------------------------------ notifiche e account
+def test_notifiche_lette_e_non_lette(client):
+    """Contatore, lettura singola e di tutte; le notifiche altrui non sono raggiungibili."""
+    a, b = nuovo_utente(client), nuovo_utente(client)
+    conta = lambda h: client.get("/api/notifiche/non-lette", headers=h).get_json()["non_lette"]  # noqa: E731
+    assert conta(a) == 1
+    nid = client.get("/api/notifiche", headers=a).get_json()[0]["id"]
+    assert client.patch(f"/api/notifiche/{nid}", headers=b).status_code == 404
+    assert conta(a) == 1
+    assert client.patch(f"/api/notifiche/{nid}", headers=a).status_code == 204
+    assert conta(a) == 0 and client.get("/api/notifiche", headers=a).get_json()[0]["letta_il"]
+    assert client.post("/api/notifiche/lette", headers=a).status_code == 204
+    assert conta(b) == 1
+    assert client.get("/api/notifiche/non-lette").status_code == 401
+
+
+def test_modifica_dati_personali(client):
+    """Nome e cognome si cambiano liberamente, l'email solo con la password."""
+    h = nuovo_utente(client)
+    r = client.patch("/api/auth/me", headers=h, json={"nome": "Anna", "cognome": "Bianchi"})
+    assert r.status_code == 200 and (r.get_json()["nome"], r.get_json()["cognome"]) == ("Anna", "Bianchi")
+    assert client.patch("/api/auth/me", headers=h, json={"nome": " "}).status_code == 422
+    nuova = {"email": "nuova.email@example.com"}
+    assert client.patch("/api/auth/me", headers=h, json=nuova).status_code == 403
+    occupata = {"email": "anna.rinaldi@example.com", "password": "Sicura123"}
+    assert client.patch("/api/auth/me", headers=h, json=occupata).status_code == 409
+    assert client.patch("/api/auth/me", headers=h, json={**nuova, "password": "Sicura123"}).status_code == 200
+    login(client, "nuova.email@example.com", "Sicura123")
+    r = client.patch("/api/auth/me", headers=h, json={"nome": "Anna", "ruolo": "admin"})
+    assert r.get_json()["ruolo"] == "spettatore"
+
+
+def test_cambio_password(client):
+    """Serve la password attuale; le altre sessioni vengono chiuse, quella in uso resta."""
+    h = nuovo_utente(client)
+    email = client.get("/api/auth/me", headers=h).get_json()["email"]
+    altra = login(client, email, "Sicura123")
+    cambia = lambda attuale, nuova: client.put("/api/auth/me/password", headers=h, json={  # noqa: E731
+        "password_attuale": attuale, "password_nuova": nuova}).status_code
+    assert cambia("Sbagliata1", "NuovaSicura1") == 403
+    assert cambia("Sicura123", "corta") == 422
+    assert cambia("Sicura123", "Sicura123") == 422
+    assert cambia("Sicura123", "NuovaSicura1") == 204
+    assert client.get("/api/auth/me", headers=h).status_code == 200
+    assert client.get("/api/auth/me", headers=altra).status_code == 401
+    assert client.post("/api/auth/login", json={"email": email, "password": "Sicura123"}).status_code == 401
+    login(client, email, "NuovaSicura1")
+
+
+def test_password_errata_ripetuta_blocca(client):
+    """Chi usa una sessione lasciata aperta non può provare password all'infinito."""
+    h = nuovo_utente(client)
+    corpo = {"password_attuale": "Sbagliata1", "password_nuova": "NuovaSicura1"}
+    esiti = [client.put("/api/auth/me/password", headers=h, json=corpo).status_code for _ in range(6)]
+    assert esiti == [403] * 5 + [429]
+
+
+# ------------------------------------------------------------ prenotazione senza account
+OSPITE = {"nome": "Ugo", "cognome": "Verdi", "email": "ugo@posta.test", "consenso_privacy": True}
+
+
+def prenota_ospite(client, replica_id, posti=1, **ospite):
+    return client.post("/api/prenotazioni", json={
+        "replica_id": replica_id, "settore_id": 1, "biglietti": [{"tariffa_id": 1, "num_posti": posti}],
+        "ospite": {**OSPITE, **ospite}})
+
+
+def test_ospite_prenota_consulta_e_annulla(client, db):
+    rep = prima_replica_futura(client)
+    r = prenota_ospite(client, rep["id"], 2)
+    assert r.status_code == 201 and r.get_json()["prenotazioni"][0]["intestatario"] == "Ugo Verdi"
+    chiave = {"codice": r.get_json()["prenotazioni"][0]["codice"], "email": "UGO@posta.test"}
+    trovata = client.post("/api/prenotazioni/ospite", json=chiave).get_json()
+    assert trovata["num_posti"] == 2 and trovata["qr"].startswith("data:image/svg+xml")
+    assert client.post("/api/prenotazioni/ospite/annulla", json=chiave).status_code == 204
+    assert client.post("/api/prenotazioni/ospite/annulla", json=chiave).status_code == 409
+    assert db.execute("SELECT COUNT(*) FROM notifiche WHERE destinatario = 'ugo@posta.test'").fetchone()[0] == 0
+
+
+def test_ospite_dati_obbligatori_e_limiti(client):
+    rep = prima_replica_futura(client)["id"]
+    assert prenota_ospite(client, rep, email="non-valida").status_code == 422
+    assert prenota_ospite(client, rep, nome="").status_code == 422
+    assert prenota_ospite(client, rep, consenso_privacy=False).status_code == 422
+    assert prenota_ospite(client, rep, 4).status_code == 201
+    assert prenota_ospite(client, rep, 3).status_code == 409  # massimo 6 posti per email e replica
+
+
+def test_ospite_con_email_di_un_account(client, spettatore):
+    """Si può prenotare senza accedere anche con l'email di un account, che non viene modificato."""
+    prima = client.get("/api/prenotazioni", headers=spettatore).get_json()
+    r = prenota_ospite(client, prima_replica_futura(client)["id"], email="anna.rinaldi@example.com")
+    assert r.status_code == 201
+    chiave = {"codice": r.get_json()["prenotazioni"][0]["codice"], "email": "anna.rinaldi@example.com"}
+    assert client.post("/api/prenotazioni/ospite", json=chiave).status_code == 200
+    assert client.get("/api/prenotazioni", headers=spettatore).get_json() == prima
+    accedi_come(client, "spettatore")
+
+
+def test_ospite_codice_o_email_sbagliati(client, spettatore):
+    """Servono entrambi, i tentativi sono limitati e i biglietti di chi ha un account restano privati."""
+    codice = prenota_ospite(client, prima_replica_futura(client)["id"]).get_json()["prenotazioni"][0]["codice"]
+    cerca = lambda c, e: client.post("/api/prenotazioni/ospite", json={"codice": c, "email": e}).status_code  # noqa: E731
+    assert cerca(codice, "altro@posta.test") == 404
+    assert cerca("TG-DEMO03", "anna.rinaldi@example.com") == 404
+    assert [cerca("TG-XXXXXX", "ugo@posta.test") for _ in range(6)] == [404] * 5 + [429]
+
+
+def test_ospite_non_e_un_account(client, db):
+    """Non compare tra gli utenti e chi si registra dopo con la stessa email non vede i suoi biglietti."""
+    admin = accedi_come(client, "admin")
+    prima = len(client.get("/api/utenti", headers=admin).get_json())
+    prenota_ospite(client, prima_replica_futura(client)["id"])
+    assert len(client.get("/api/utenti", headers=admin).get_json()) == prima
+    uid, finta = db.execute("SELECT id, email FROM utenti WHERE email_ospite = 'ugo@posta.test'").fetchone()
+    assert client.patch(f"/api/utenti/{uid}", headers=admin, json={"ruolo": "admin"}).status_code == 404
+    for password in ("!", "Sicura123"):
+        assert client.post("/api/auth/login", json={"email": finta, "password": password}).status_code == 401
+    r = client.post("/api/auth/registrazione", json={**OSPITE, "password": "Sicura123"})
+    h = {"Authorization": f"Bearer {r.get_json()['token']}"}
+    assert r.status_code == 201 and client.get("/api/prenotazioni", headers=h).get_json() == []
+
+
+def test_ospite_anonimizzato_dopo_lo_spettacolo(app, client, db):
+    prenota_ospite(client, prima_replica_futura(client)["id"])
+    with app.app_context():
+        assert manutenzione.pulizia()["ospiti_anonimizzati"] == 0
+        db.execute("UPDATE repliche SET data_ora = ? WHERE id = (SELECT replica_id FROM prenotazioni ORDER BY id DESC LIMIT 1)",
+                   (tempo.minuti(tempo.adesso() - timedelta(days=31)),))
+        assert manutenzione.pulizia()["ospiti_anonimizzati"] == 1
+    assert db.execute("SELECT COUNT(*) FROM utenti WHERE email_ospite IS NOT NULL OR cognome = 'Verdi'").fetchone()[0] == 0

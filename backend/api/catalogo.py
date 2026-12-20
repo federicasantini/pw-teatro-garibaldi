@@ -33,7 +33,7 @@ TRANSIZIONI_REPLICA = {
 
 
 def _occupazione(replica_ids) -> dict[int, list[dict]]:
-    # Disponibilità per settore di più repliche con UNA sola query 
+    # Disponibilità per settore di più repliche con UNA sola query
     per_replica: dict[int, list[dict]] = {rid: [] for rid in replica_ids}
     for r in query_all(
         """SELECT * FROM v_occupazione WHERE replica_id IN (SELECT value FROM json_each(?))
@@ -49,9 +49,10 @@ def _occupazione(replica_ids) -> dict[int, list[dict]]:
 # ------------------------------------------------------------------- spettacoli
 @bp.get("/spettacoli")
 def elenco_spettacoli():
-    # Spettacoli attivi con la prossima replica e voto medio
+    # Spettacoli attivi con prossima replica, ultima replica andata in scena e voto medio
 
-    condizioni, params = [], [tempo.minuti()]
+    ora = tempo.minuti()
+    condizioni, params = [], [ora, ora]
     if request.args.get("tutti") != "1":
         condizioni.append("s.attivo = 1")
     if genere := request.args.get("genere"):
@@ -66,6 +67,9 @@ def elenco_spettacoli():
                (SELECT MIN(r.data_ora) FROM repliche r
                  WHERE r.spettacolo_id = s.id AND r.stato = 'programmata' AND r.data_ora >= ?)
                    AS prossima_replica,
+               (SELECT MAX(r.data_ora) FROM repliche r
+                 WHERE r.spettacolo_id = s.id AND r.stato <> 'annullata' AND r.data_ora < ?)
+                   AS ultima_replica,
                (SELECT ROUND(AVG(f.voto), 1) FROM feedback f WHERE f.spettacolo_id = s.id)
                    AS voto_medio,
                (SELECT COUNT(*) FROM feedback f WHERE f.spettacolo_id = s.id) AS num_recensioni
@@ -255,7 +259,7 @@ def crea_replica():
 def aggiorna_stato_replica(rid):
     # Cambio di stato della replica
     # L'annullamento annulla anche le prenotazioni e avvisa gli spettatori
-    
+
     dati = corpo_json()
     stato = dati.get("stato")
     if stato not in TRANSIZIONI_REPLICA:

@@ -35,7 +35,7 @@ digraph G {{
     router [label="Routing /api/*\\nBlueprint"];
     sic [label="Sicurezza\\nauth.py (token hash, RBAC,\\nlimite tentativi) · validation.py\\nintestazioni CSP"];
     logica [label="Logica applicativa\\nutenti/GDPR · catalogo · prenotazioni (QR)\\nlista d'attesa · feedback · dashboard (CSV)"];
-    notif [label="Notifiche\\nnotifiche.py\\n(posta in uscita simulata)"];
+    notif [label="Notifiche\\nnotifiche.py · posta.py\\n(pagina Notifiche, email SMTP)"];
     audit [label="Sicurezza operativa\\naudit.py · rilevamento.py\\n(registro, log JSON, avvisi)\\nbackup.py"];
     logica -> audit; audit -> dal;
     manut [label="Manutenzione periodica\\nmanutenzione.py\\n(promemoria, chiusura repliche)", style="rounded,filled,dashed"];
@@ -57,7 +57,7 @@ def tab(nome, campi):
 dot("modello_er", f"""
 digraph ER {{
   rankdir=LR; node [shape=plaintext, fontname="{FONT}", fontsize=10]; edge [fontname="{FONT}", fontsize=9, color="{INCH}", arrowhead=crow, arrowtail=tee, dir=both];
-  {tab("utenti", ["id PK", "nome", "cognome", "email UNIQUE", "password_hash", "ruolo", "consenso_privacy", "data_registrazione", "eliminato_il"])}
+  {tab("utenti", ["id PK", "nome", "cognome", "email UNIQUE", "password_hash", "ruolo", "consenso_privacy", "data_registrazione", "eliminato_il", "email_ospite"])}
   {tab("sessioni", ["token_hash PK", "utente_id FK", "creata_il", "scade_il"])}
   {tab("tentativi_login", ["id PK", "email", "ip", "quando"])}
   {tab("sale", ["id PK", "nome UNIQUE", "capienza"])}
@@ -69,7 +69,7 @@ digraph ER {{
   {tab("prenotazioni", ["id PK", "codice UNIQUE", "utente_id FK", "replica_id FK", "settore_id FK", "tariffa_id FK", "num_posti", "prezzo_unitario_cent", "importo_cent", "stato", "data_prenotazione", "annullata_il", "check_in_il"])}
   {tab("feedback", ["id PK", "utente_id FK", "spettacolo_id FK", "voto (1-5)", "commento", "data"])}
   {tab("lista_attesa", ["id PK", "utente_id FK", "replica_id FK", "num_posti", "creata_il", "notificata_il"])}
-  {tab("notifiche", ["id PK", "utente_id FK", "destinatario", "oggetto", "corpo", "creata_il"])}
+  {tab("notifiche", ["id PK", "utente_id FK", "destinatario", "oggetto", "corpo", "creata_il", "letta_il"])}
   {tab("registro_audit", ["id PK", "quando", "utente_id", "ruolo", "email", "ip", "azione", "esito", "oggetto", "dettagli"])}
   {tab("avvisi", ["id PK", "quando", "regola", "gravita", "soggetto", "descrizione", "chiave UNIQUE", "gestito_il", "gestito_da FK", "note"])}
   utenti:id -> sessioni:utente_id;
@@ -107,7 +107,7 @@ digraph UC {{
     uc7 [label="Convalidare ingresso\\n(check-in)"]; uc8 [label="Gestire spettacoli\\ne repliche"]; uc9 [label="Consultare dashboard KPI"];
     uc10 [label="Gestire utenti e ruoli"]; uc11 [label="Iscriversi alla\\nlista d'attesa"];
     uc12 [label="Esportare o cancellare\\ni propri dati (GDPR)"]; uc13 [label="Esportare i dati\\nin CSV"]; }}
-  V -> uc1; V -> uc2; V -> uc3; S -> uc4; S -> uc5; S -> uc6; S -> uc11; S -> uc12;
+  V -> uc1; V -> uc2; V -> uc3; V -> uc4; V -> uc5; S -> uc6; S -> uc11; S -> uc12;
   O -> uc7; O -> uc8; O -> uc9; O -> uc13; A -> uc10;
 }}""")
 
