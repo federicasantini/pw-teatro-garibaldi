@@ -8,3 +8,6 @@ Font: Titillium Web, Roboto Mono e Lora, SIL Open Font License (vedi `fonts/*/OF
 Sono inclusi solo i file usati dal prototipo: CSS compilato, bundle JavaScript (con Popper),
 sprite delle icone e font nei formati woff2/woff. I font sono serviti dallo stesso sito,
 senza richieste a servizi esterni (es. Google Fonts).
+
+**Colore primario personalizzato** `css/bootstrap-italia.min.css` è ricompilato dai sorgenti del kit con il
+primary custom blu notte #003153. Il CSS originale con il primary blu è in `css/bootstrap-italia.originale.min.css`.
