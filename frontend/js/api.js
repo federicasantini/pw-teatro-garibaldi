@@ -1,14 +1,14 @@
-/* =====================================================================
-   Client delle API REST.
-   Centralizza le chiamate fetch(), l'invio del token di autenticazione e
-   la gestione degli errori, così le pagine non ripetono codice di rete.
-   ===================================================================== */
+// ################################################################################################
+// #    Client delle API                                                                          #
+// #    Centralizza le chiamate, l'invio del token di autenticazione e la gestione degli errori   #
+// ################################################################################################
+
 const API = (() => {
   const BASE = "/api";
   const CHIAVE_TOKEN = "tg_token";
   const CHIAVE_UTENTE = "tg_utente";
 
-  // sessionStorage: la sessione termina alla chiusura della scheda del browser
+  // sessionStorage >>>> la sessione termina alla chiusura della scheda del browser
   const sessione = {
     token: () => { try { return sessionStorage.getItem(CHIAVE_TOKEN); } catch { return null; } },
     utente: () => { try { return JSON.parse(sessionStorage.getItem(CHIAVE_UTENTE)); } catch { return null; } },
@@ -55,7 +55,7 @@ const API = (() => {
     return risposta.json().catch(() => ({}));
   }
 
-  /** Scarica un file prodotto da un'API protetta (serve il token, quindi non basta un link). */
+  // Scarica un file protetto >>>> serve il token 
   async function scarica(percorso, nomeFile) {
     const blob = await richiesta("GET", percorso, undefined, "blob");
     const url = URL.createObjectURL(blob);

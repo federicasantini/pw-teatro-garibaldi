@@ -1,4 +1,5 @@
-/* Area personale: biglietti con QR code e liste d'attesa. */
+// ############################# Area personale ############################# //
+
 (() => {
   const utente = UI.richiediAccesso();
   if (!utente) return;
@@ -21,12 +22,12 @@
           ${attivo ? `<img class="qr" data-qr="${p.id}" alt="QR code del biglietto ${UI.esc(p.codice)}" width="132" height="132">` : ""}
           <span class="codice">${UI.esc(p.codice)}</span>
           ${attivo ? `<button class="btn btn-outline-danger btn-xs" data-annulla="${p.id}">Annulla prenotazione</button>` : ""}
-          ${!futura && p.stato === "utilizzata" ? `<a class="btn btn-outline-primary btn-xs" href="spettacolo.html?id=${p.spettacolo_id ?? ""}">Lascia un feedback</a>` : ""}
+          ${!futura && p.stato === "utilizzata" ? `<a class="btn btn-outline-primary btn-xs" href="spettacolo.html?id=${p.spettacolo_id ?? ""}">Lascia una recensione</a>` : ""}
         </div>
       </div></article>`;
   };
 
-  // Il QR richiede il token di autenticazione: si scarica con fetch e si mostra come blob
+  // QR richiede il token di autenticazione
   async function caricaQr() {
     for (const img of document.querySelectorAll("img[data-qr]")) {
       try { img.src = URL.createObjectURL(await API.qrCode(img.dataset.qr)); } catch { img.remove(); }

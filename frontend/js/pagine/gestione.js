@@ -1,8 +1,9 @@
-/* =====================================================================
-   Area di gestione (operatori di biglietteria e amministratori):
-   dashboard KPI ed export CSV, check-in (anche con QR), catalogo spettacoli,
-   repliche con listino, utenti, sicurezza (registro di audit e avvisi).
-   ===================================================================== */
+// #####################################################################
+// #    Area di gestione per operatori e amministratori                #
+// #    dashboard ed export CSV, check-in, catalogo spettacoli,        #
+// #    repliche, utenti, sicurezza (registro di audit e avvisi)       #
+// #####################################################################
+
 (() => {
   const utente = UI.richiediAccesso(["operatore", "admin"]);
   if (!utente) return;
@@ -12,7 +13,7 @@
   if (utente.ruolo !== "admin") { $("tab-utenti").remove(); $("tab-sicurezza").remove(); }
   $("sp-genere").innerHTML = Object.entries(UI.GENERI).map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
 
-  // ----------------------------------------------------------- navigazione schede
+  // navigazione schede
   const caricatori = { dashboard: caricaDashboard, spettacoli: caricaSpettacoli, repliche: caricaRepliche, utenti: caricaUtenti, sicurezza: caricaSicurezza, checkin: () => $("codice").focus() };
   const percento = (n) => `${String(n).replace(".", ",")}%`;
   $("schede").addEventListener("click", (e) => {
@@ -27,7 +28,7 @@
     caricatori[b.dataset.scheda]?.();
   });
 
-  // ------------------------------------------------------------------ dashboard
+  // dashboard
   function barre(contenitore, righe, etichetta, valore, formato = UI.fmtNum) {
     const max = Math.max(1, ...righe.map(valore));
     // barre orizzontali realizzate con il componente "progress" del kit
@@ -73,7 +74,7 @@
     try { await API.esportaCsv(b.dataset.csv); } catch (err) { errore(err); }
   });
 
-  // ------------------------------------------------------------------- check-in
+  // check-in
   async function convalida(codice) {
     if (!codice) return;
     try {
@@ -89,8 +90,7 @@
   }
   $("form-checkin").addEventListener("submit", (e) => { e.preventDefault(); convalida($("codice").value.trim()); });
 
-  // Lettura del QR con la fotocamera tramite l'API nativa BarcodeDetector
-  // (Chrome/Edge/Android). Dove non è disponibile resta l'inserimento manuale.
+  // lettura del QR (tramite BarcodeDetector)
   let flusso = null, timerScanner = null;
   if ("BarcodeDetector" in window && navigator.mediaDevices?.getUserMedia) $("avvia-scanner").hidden = false;
 
@@ -126,7 +126,7 @@
     }
   });
 
-  // ----------------------------------------------------------------- spettacoli
+  // spettacoli
   let cacheSpettacoli = [];
   async function caricaSpettacoli() {
     try {
@@ -135,7 +135,7 @@
           <td><strong>${UI.esc(s.titolo)}</strong><br><span class="text-secondary small">${UI.esc(s.compagnia || "")}</span></td>
           <td>${UI.GENERI[s.genere]}</td>
           <td>${s.prossima_replica ? UI.fmtData(s.prossima_replica) : "—"}</td>
-          <td><span class="badge bg-${s.attivo ? "success" : "secondary"}">${s.attivo ? "in cartellone" : "ritirato"}</span></td>
+          <td><span class="badge bg-${s.attivo ? "success" : "secondary"}">${s.attivo ? "in programma" : "ritirato"}</span></td>
           <td class="tabella-azioni text-end"><button class="btn btn-outline-primary btn-xs" data-modifica="${s.id}">Modifica</button>
             ${utente.ruolo === "admin" && s.attivo ? `<button class="btn btn-outline-danger btn-xs" data-ritira="${s.id}">Ritira</button>` : ""}</td></tr>`).join("");
     } catch (err) { errore(err); }
@@ -161,7 +161,7 @@
       $("sp-annulla").hidden = false;
       $("form-spettacolo").scrollIntoView({ behavior: "smooth" });
     }
-    if (rit && await UI.conferma("Lo spettacolo non sarà più visibile nel cartellone; lo storico resta nei dati.",
+    if (rit && await UI.conferma("Lo spettacolo non sarà più visibile nella programmazione.",
       { titolo: "Ritirare lo spettacolo?", ok: "Ritira", pericolo: true })) {
       try { await API.eliminaSpettacolo(rit.dataset.ritira); UI.toast("Spettacolo ritirato"); caricaSpettacoli(); } catch (err) { errore(err); }
     }
@@ -183,7 +183,7 @@
     } catch (err) { UI.avviso($("esito-sp"), err.message, "errore"); }
   });
 
-  // ------------------------------------------------------------------- repliche
+  // repliche
   let sale = [];
   function mostraListino() {
     const sala = sale.find((s) => String(s.id) === $("rp-sala").value);
@@ -252,7 +252,7 @@
     } catch (err) { UI.avviso($("esito-rp"), err.message, "errore"); }
   });
 
-  // --------------------------------------------------------------------- utenti
+  // utenti
   async function caricaUtenti() {
     try {
       const elenco = await API.utenti();
@@ -268,7 +268,7 @@
     try { await API.cambiaRuolo(s.dataset.ruolo, s.value); UI.toast("Ruolo aggiornato"); } catch (err) { errore(err); caricaUtenti(); }
   });
 
-  // ------------------------------------------------------------------ sicurezza
+  // sicurezza
   const COLORE_ESITO = { ok: "success", fallito: "warning", negato: "danger" };
   const COLORE_GRAVITA = { alta: "danger", media: "warning" };
   const fmtIstante = (iso) => `${UI.fmtData(iso, { weekday: undefined, month: "short" })} ${iso.slice(11, 19)}`;
@@ -279,7 +279,7 @@
       const n = (await API.avvisi("aperti")).length;
       $("conta-avvisi").textContent = n;
       $("conta-avvisi").hidden = n === 0;
-    } catch { /* il conteggio è solo informativo */ }
+    } catch { /* conteggio informativo */ }
   }
 
   async function caricaAvvisi() {

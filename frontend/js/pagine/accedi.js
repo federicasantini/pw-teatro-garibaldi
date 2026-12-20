@@ -1,8 +1,9 @@
-/* Accesso e registrazione (schede "nav-tabs" del kit). */
+// ############################# Accesso e registrazione ############################# //
+
 (() => {
   const $ = (s) => document.getElementById(s);
   const torna = new URLSearchParams(location.search).get("torna");
-  // Accetta solo destinazioni interne (evita open redirect)
+  // accetta solo destinazioni interne (evita open redirect)
   const destinazione = (u) => torna && /^[\w-]+\.html(\?[\w=&%-]*)?$/.test(torna) ? torna
     : (u.ruolo === "spettatore" ? "index.html" : "gestione.html");
 
@@ -18,7 +19,7 @@
     $("form-registrazione").hidden = nome !== "registrazione";
   }
   schede.forEach((b) => b.addEventListener("click", () => mostra(b.dataset.scheda)));
-  // navigazione da tastiera tra le schede (frecce sinistra/destra)
+  // navigazione da tastiera tra le schede
   document.querySelector(".nav-tabs").addEventListener("keydown", (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     const prossima = [...schede].find((b) => b.getAttribute("aria-selected") !== "true");

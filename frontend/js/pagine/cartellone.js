@@ -1,4 +1,5 @@
-// Spettacoli: elenco con ricerca e filtro per genere
+// ############################# Spettacoli ############################# //
+
 (() => {
   const stato = { genere: "", q: "" };
   const contGeneri = document.getElementById("generi");
@@ -19,7 +20,7 @@
     carica();
   });
 
-  // Ricerca con debounce per evitare una richiesta per ogni tasto premuto
+  // ricerca con debounce per evitare una richiesta per ogni tasto premuto
   let timer;
   document.getElementById("ricerca").addEventListener("input", (e) => {
     clearTimeout(timer);

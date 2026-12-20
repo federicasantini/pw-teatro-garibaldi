@@ -1,4 +1,5 @@
-/* Dettaglio spettacolo: prenotazione in tre passaggi (data, posti, riepilogo), lista d'attesa, recensioni. */
+// ############################# Dettaglio dello spettacolo ############################# //
+
 (() => {
   const parametri = new URLSearchParams(location.search);
   const id = parametri.get("id");
@@ -12,7 +13,7 @@
     tariffe = await API.tariffe();
     $("tariffe").innerHTML = tariffe.map((t) => `<div class="riga-tariffa">
         <label for="posti-${t.id}"><strong>${UI.esc(t.nome)}</strong> <span data-prezzo="${t.id}"></span>
-          ${t.richiede_documento ? '<span class="small text-secondary d-block">Serve un documento all\'ingresso</span>' : ""}</label>
+          ${t.richiede_documento ? '<span class="small text-secondary d-block">Necessario mostrare un documento all\'ingresso</span>' : ""}</label>
         <select class="form-select" id="posti-${t.id}" data-tariffa="${t.id}">
           ${[...Array(MAX_POSTI + 1).keys()].map((n) => `<option value="${n}">${n}</option>`).join("")}</select></div>`).join("");
   }
@@ -40,19 +41,19 @@
   function mostraRepliche(repliche, attivo) {
     vaiA(1, false);
     $("testa-passi").hidden = $("titolo-date").hidden = true;
-    if (!attivo) { $("repliche").innerHTML = '<li class="text-secondary">Spettacolo ritirato: non è più prenotabile.</li>'; return; }
+    if (!attivo) { $("repliche").innerHTML = '<li class="text-secondary">Spettacolo ritirato, non è più possibile prenotare</li>'; return; }
     const adesso = new Date();
     const future = repliche.filter((r) => new Date(r.data_ora) > adesso && r.stato !== "conclusa");
-    if (!future.length) { $("repliche").innerHTML = '<li class="text-secondary">Nessuna replica prenotabile.</li>'; return; }
+    if (!future.length) { $("repliche").innerHTML = '<li class="text-secondary">Nessuna replica prenotabile</li>'; return; }
     $("testa-passi").hidden = $("titolo-date").hidden = false;
     $("repliche").innerHTML = future.map((r) => {
       const esaurito = r.posti_disponibili === 0 || r.stato === "annullata";
       const nota = r.stato === "annullata" ? '<span class="badge bg-danger">Annullata</span>'
         : esaurito ? '<span class="badge bg-secondary">Esaurito</span>'
           : `${r.posti_disponibili} posti<br>da ${UI.fmtEuro(r.prezzo_da)}`;
-      // pochi posti o esaurito: possibilità di iscriversi alla lista d'attesa
+      // pochi posti o esaurito >>> lista di attesa
       const attesa = r.stato === "programmata" && r.posti_disponibili < 6 ? `<div class="attesa">
-          <label for="attesa-${r.id}">${esaurito ? "Esaurito:" : "Pochi posti:"} avvisami se se ne liberano</label>
+          <label for="attesa-${r.id}">${esaurito ? "Esaurito:" : "Pochi posti:"} avvisami quando si libera un posto</label>
           <select id="attesa-${r.id}" aria-label="Posti desiderati">${[1, 2, 3, 4, 5, 6].map((n) => `<option>${n}</option>`).join("")}</select>
           <button type="button" class="btn btn-outline-primary btn-xs" data-attesa="${r.id}">Lista d'attesa</button></div>` : "";
       return `<li><button type="button" class="replica" data-id="${r.id}" aria-pressed="false" ${esaurito ? "disabled" : ""}>
@@ -61,7 +62,7 @@
     }).join("");
   }
 
-  // ------------------------------------------------------------ passaggi
+  // passaggi della prentotazione 
   function vaiA(n, sposta = true) {
     passo = n;
     const icona = UI.icona("check", "icon steppers-success");
@@ -75,7 +76,6 @@
     $("conferma").textContent = n < 3 ? "Avanti" : "Conferma";
     $("dati-ospite").hidden = Boolean(API.sessione.utente());
     if (n === 3) mostraRiepilogo();
-    // il focus sul titolo del passaggio lo annuncia agli screen reader e lo riporta in vista
     if (sposta) document.querySelector(`[data-passo="${n}"] h3`).focus();
   }
   $("indietro").addEventListener("click", () => { UI.avviso($("esito"), ""); vaiA(passo - 1); });
@@ -118,8 +118,8 @@
     } catch (err) { UI.avviso($("esito"), err.message, "errore"); }
   }
 
-  // ------------------------------------------------------ posti e totale
-  // Stesso calcolo del server: prezzo in centesimi, sconto arrotondato al centesimo
+  // posti e totale
+  // prezzo in centesimi e sconto arrotondato al centesimo
   const prezzoScontatoCent = (prezzo, sconto) => Math.floor((Math.round(prezzo * 100) * (100 - sconto) + 50) / 100);
 
   const settoreScelto = () => {
@@ -164,11 +164,11 @@
       <p class="mb-3">${UI.esc($("data-scelta").textContent)}<br>${UI.esc(settore.settore)}</p>
       <ul class="righe-riepilogo">${righe}</ul>
       <div class="totale"><span>Totale</span><span>${UI.fmtEuro(totaleCent() / 100)}</span></div>
-      ${ridotte.length ? `<p class="small mb-0">${UI.icona("info-circle", "icon icon-xs me-1")}All'ingresso serve un documento per: ${ridotte.join(", ")}.</p>` : ""}`;
+      ${ridotte.length ? `<p class="small mb-0">${UI.icona("info-circle", "icon icon-xs me-1")}All'ingresso è necessario esibire un documento per: ${ridotte.join(", ")}</p>` : ""}`;
   }
 
-  // ------------------------------------------------- bozza durante l'accesso
-  // Chi non ha ancora effettuato l'accesso ritrova le proprie scelte al ritorno dalla pagina di login
+  // bozza durante l'accesso
+  // chi non ha ancora effettuato l'accesso ritrova le proprie scelte al ritorno dalla pagina di login
   function salvaBozza() {
     const posti = Object.fromEntries(bigliettiScelti().map((b) => [b.tariffa.id, b.posti]));
     try { sessionStorage.setItem(CHIAVE_BOZZA, JSON.stringify({ id, replica: replicaScelta, settore: settoreScelto().settore_id, posti })); } catch { }
@@ -183,7 +183,7 @@
 
   const prenotabile = (replicaId) => $("repliche").querySelector(`button[data-id="${Number(replicaId)}"]:not(:disabled)`);
 
-  // All'apertura riprende la bozza oppure la data indicata nel link (calendario e home)
+  // all'apertura riprende la bozza oppure la data indicata nel link
   async function riprendi() {
     const bozza = leggiBozza();
     const replicaId = bozza?.replica ?? parametri.get("replica");
@@ -197,7 +197,7 @@
     vaiA(erroreNeiPosti() ? 2 : 3);
   }
 
-  // ------------------------------------------------------------- conferma
+  // conferma
   const datiOspite = () => ({ nome: $("o-nome").value.trim(), cognome: $("o-cognome").value.trim(),
     email: $("o-email").value.trim(), consenso_privacy: $("o-privacy").checked });
 
@@ -237,10 +237,10 @@
         biglietti: bigliettiScelti().map((b) => ({ tariffa_id: b.tariffa.id, num_posti: b.posti })) }));
     } catch (err) {
       if (err.status === 409) {
-        // posti cambiati nel frattempo: si torna alla scelta con le disponibilità aggiornate
+        // posti cambiati nel frattempo >>>> torna alla scelta con le disponibilità aggiornate
         await scegliReplica(replicaScelta).catch(() => {});
         vaiA(2);
-      } else if (err.status === 401) vaiA(3, false); // sessione scaduta: si può accedere di nuovo o prenotare senza account
+      } else if (err.status === 401) vaiA(3, false); // sessione scaduta >>>> accedere di nuovo o prenotare senza account
       UI.avviso($("esito"), err.message, "errore");
     } finally {
       $("conferma").disabled = false;
@@ -259,17 +259,17 @@
     mostraFormFeedback();
   }
 
-  // Valutazione con il componente "rating" del kit (radio + icone a stella)
+  // valutazione con il componente "rating" del kit
   function mostraFormFeedback() {
     if (!API.sessione.utente()) { $("form-feedback-wrap").innerHTML = ""; return; }
     const stella = (v) => `<input type="radio" id="voto-${v}" name="voto" value="${v}">
         <label class="full rating-star" for="voto-${v}">${UI.icona("star-full", "icon icon-sm")}<span class="visually-hidden">Valuta ${v} stelle su 5</span></label>`;
     $("form-feedback-wrap").innerHTML = `
       <button class="btn btn-outline-primary btn-sm mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#pannello-feedback"
-        aria-expanded="false" aria-controls="pannello-feedback">Hai visto lo spettacolo? Lascia un feedback</button>
+        aria-expanded="false" aria-controls="pannello-feedback">Hai visto lo spettacolo? Lascia una recensione!</button>
       <div class="collapse" id="pannello-feedback">
         <form id="form-feedback" class="card card-body shadow-sm mb-4">
-          <p class="small text-secondary mb-1" aria-hidden="true">Il tuo voto</p>
+          <p class="small text-secondary mb-1" aria-hidden="true">Voto</p>
           <fieldset class="rating">
             <legend class="visually-hidden">Il tuo voto da 1 a 5 stelle</legend>
             ${[5, 4, 3, 2, 1].map(stella).join("")}
@@ -278,7 +278,7 @@
             <label for="commento" class="active">Commento (facoltativo)</label>
             <textarea id="commento" class="form-control" rows="3" maxlength="1000"></textarea>
           </div>
-          <div><button type="submit" class="btn btn-primary btn-sm">Invia</button></div>
+          <div><button type="submit" class="btn btn-primary btn-sm">Pubblica recensione</button></div>
           <div id="esito-feedback"></div>
         </form>
       </div>`;

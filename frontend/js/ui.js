@@ -192,15 +192,14 @@ const UI = (() => {
               <div class="row">
                 <div class="col-lg-4 col-md-4 pb-2">
                   <h4><span class="text-white">Biglietteria</span></h4>
-                  <p>Da martedì a sabato<br>10:00–13:00 e 16:00–19:00</p>
-                  <p>Pagamento al ritiro dei biglietti.</p>
+                  <p>Apertura 2 ore prima dell'inizio dello spettacolo</p>
+                  <p>Pagamento al ritiro dei biglietti</p>
                 </div>
                 <div class="col-lg-4 col-md-4 pb-2">
                   <h4><span class="text-white">Servizi online</span></h4>
                   <div class="link-list-wrapper"><ul class="footer-list link-list clearfix">
                     <li><a class="list-item" href="spettacoli.html">Spettacoli e prenotazioni</a></li>
-                    <li><a class="list-item" href="area-personale.html">I miei biglietti</a></li>
-                    <li><a class="list-item" href="prenotazione.html">Prenotazione senza account</a></li>
+                    <li><a class="list-item" href="area-personale.html">I miei biglietti</a></li>                    
                     <li><a class="list-item" href="accedi.html">Accedi o registrati</a></li>
                   </ul></div>
                 </div>
@@ -208,9 +207,8 @@ const UI = (() => {
                   <h4><span class="text-white">Informazioni</span></h4>
                   <div class="link-list-wrapper"><ul class="footer-list link-list clearfix">
                     <li><a class="list-item" href="il-teatro.html">Il Teatro</a></li>
-                    <li><a class="list-item" href="biglietteria.html">Biglietteria: orari e prezzi</a></li>
+                    <li><a class="list-item" href="biglietteria.html">Biglietteria</a></li>
                     <li><a class="list-item" href="privacy.html">Informativa sulla privacy</a></li>
-                    <li><a class="list-item" href="accessibilita.html">Dichiarazione di accessibilità</a></li>
                   </ul></div>
                 </div>
               </div>
@@ -223,7 +221,7 @@ const UI = (() => {
             <ul class="it-footer-small-prints-list list-inline mb-0 d-flex flex-column flex-md-row">
               <li class="list-inline-item"><a href="privacy.html">Privacy</a></li>
               <li class="list-inline-item"><a href="accessibilita.html">Dichiarazione di accessibilità</a></li>
-              <li class="list-inline-item"><span class="text-white">Prototipo didattico · dati simulati</span></li>
+              <li class="list-inline-item"><span class="text-white italic">Prototipo didattico · I dati presenti sono simulati</span></li>
             </ul>
           </div>
         </div>
