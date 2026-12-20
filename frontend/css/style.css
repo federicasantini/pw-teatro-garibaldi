@@ -62,8 +62,7 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   height: var(--it-icon-size-l);
 }
 
-/* Link del footer: sottolineati solo al passaggio del mouse e con il focus della tastiera.
-   Il secondo selettore serve a superare la regola del kit per le liste di link */
+/* link del footer sottolineati solo all'hover e al focus*/
 .it-footer a,
 .it-footer-main .link-list-wrapper ul li a:not(.disabled) {
   text-decoration: none;
@@ -165,8 +164,7 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   padding-bottom: var(--it-spacing-m);
 }
 
-/* overlay del componente Hero della homepage customizzato
-  --tema-200 copre il lato del testo e sfuma verso destra
+/* overlay del componente Hero della homepage customizzato --tema-200 copre il lato del testo e sfuma verso destra
   su smartphone l'overlay è uniforme */
 .it-hero-wrapper.it-overlay.it-sfumato .img-responsive-wrapper:after {
   background: linear-gradient(90deg, rgb(14 20 45 / 90%) 0%, rgb(14 20 45 / 70%) 45%, rgb(14 20 45 / 0%) 80%);
@@ -235,6 +233,7 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   width: 3rem;
   height: 3rem;
   border: 0;
+  border-radius: var(--it-radius-smooth);
   background: var(--tema-200);
   transform: translateY(-50%);
 }

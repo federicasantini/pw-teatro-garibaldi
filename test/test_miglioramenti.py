@@ -1,7 +1,9 @@
-"""Test delle correzioni e delle funzionalità aggiunte dopo la prima revisione:
-validazione dei tipi, conflitti di sala, stati delle repliche, finestra e
-concorrenza del check-in, overbooking concorrente, sicurezza, listini e tariffe,
-GDPR, lista d'attesa, notifiche, QR code, export CSV e manutenzione."""
+#######################################################################################################
+#   Test delle correzioni e delle funzionalità aggiunte dopo la prima revisione:                      #
+#   validazione dei tipi, conflitti di sala, stati repliche, concorrenza check-in,                    #
+#   overbooking, sicurezza, listini e tariffe, GDPR, lista d'attesa, notifiche, QR code, export CSV   #
+#######################################################################################################
+
 import hashlib
 import threading
 from datetime import datetime, timedelta
@@ -24,7 +26,7 @@ def crea_replica(client, operatore, spettacolo_id, quando: datetime, **extra):
 
 
 def riempi_replica(db, replica_id, lascia_liberi=0):
-    """Occupa (direttamente sul DB) tutti i posti della replica tranne `lascia_liberi`."""
+    # occupa tutti i posti della replica tranne lascia_liberi
     utente = db.execute("SELECT id FROM utenti WHERE email LIKE '%@example.com' AND ruolo = 'spettatore' "
                         "ORDER BY id DESC LIMIT 1").fetchone()["id"]
     ora = tempo.istante()
@@ -40,7 +42,7 @@ def riempi_replica(db, replica_id, lascia_liberi=0):
             da_occupare -= n
 
 
-# ------------------------------------------------------------ 1. correzioni
+# 1. correzioni
 @pytest.mark.parametrize("percorso,corpo", [
     ("/api/auth/login", {"email": 5, "password": "x"}),
     ("/api/auth/login", {"email": "a@b.it", "password": ["x"]}),
@@ -68,7 +70,7 @@ def test_TC20_repliche_sovrapposte_nella_stessa_sala(client, operatore):
     assert r.status_code == 409 and "replica_in_conflitto" in r.get_json()["dettagli"]
     # un'ora prima: finirebbe dopo l'inizio dell'altra
     assert crea_replica(client, operatore, 2, quando - timedelta(minutes=60)).status_code == 409
-    # fine (19:00) + 60 minuti di cambio scena: alle 20:00 la sala è libera
+    # fine 19:00 + 60 minuti di cambio scena: alle 20:00 la sala è libera
     assert crea_replica(client, operatore, 2, quando + timedelta(hours=3)).status_code == 201
 
 
@@ -100,7 +102,7 @@ def test_TC22_check_in_solo_nella_finestra_della_replica(client, spettatore, oro
     orologio(inizio - timedelta(days=1))
     r = client.post("/api/prenotazioni/check-in", headers=accedi_come(client, "operatore"), json={"codice": p["codice"]})
     assert r.status_code == 409 and "altra data" in r.get_json()["errore"]
-    # a spettacolo finito: biglietto scaduto
+    # a spettacolo finito biglietto scaduto
     orologio(inizio + timedelta(hours=5))
     r = client.post("/api/prenotazioni/check-in", headers=accedi_come(client, "operatore"), json={"codice": p["codice"]})
     assert r.status_code == 409 and "scaduto" in r.get_json()["errore"]
@@ -131,7 +133,7 @@ def test_TC23_check_in_concorrente_convalida_una_sola_volta(app, client, spettat
     assert sorted(esiti) == [200] + [409] * 7
 
 
-# ------------------------------------------------------------- 2. sicurezza
+# 2. sicurezza
 def test_TC24_token_salvato_solo_come_hash(client, db):
     token = client.post("/api/auth/login", json={"email": "anna.rinaldi@example.com",
                                                  "password": "Spettatore2026!"}).get_json()["token"]
@@ -169,7 +171,7 @@ def test_TC26_intestazioni_di_sicurezza(client):
 
 
 def test_TC26b_pagine_senza_script_inline(client):
-    """La CSP vieta gli script inline: tutte le pagine devono caricare file .js esterni."""
+    # CSP vieta gli script inline >>>> tutte le pagine devono caricare file .js esterni
     import re
     for pagina in PAGINE:
         html = client.get(f"/{pagina}").get_data(as_text=True)
@@ -178,8 +180,7 @@ def test_TC26b_pagine_senza_script_inline(client):
 
 
 def test_TC26c_design_kit_servito_localmente(client):
-    """Bootstrap Italia (CSS, JS, icone, font) è servito dal sito stesso: nessuna
-    risorsa esterna, coerente con la CSP e senza trasferire dati a terzi."""
+    # Bootstrap Italia kit
     import re
     for pagina in PAGINE:
         html = client.get(f"/{pagina}").get_data(as_text=True)
@@ -209,7 +210,7 @@ def test_TC27_orari_coerenti_nel_fuso_del_teatro(client, spettatore, db, orologi
     assert sessione["scade_il"] == (fisso + timedelta(hours=8)).strftime("%Y-%m-%dT%H:%M:%S")
 
 
-# ---------------------------------------------------------- 3. modello dati
+# 3. modello dati
 def test_TC28_limite_posti_per_utente_e_replica(client, spettatore):
     rep = prima_replica_futura(client)
     ok = client.post("/api/prenotazioni", headers=spettatore, json={"replica_id": rep["id"], "settore_id": 1, "num_posti": 4})
@@ -261,7 +262,7 @@ def test_TC31_seed_non_sovrascrive_un_database_esistente(app):
     seed(app.config["DATABASE"], sovrascrivi=True)  # con conferma esplicita è consentito
 
 
-# -------------------------------------------------------- 4. funzionalità
+# 4. funzionalità
 def test_TC32_qr_code_del_biglietto(client, spettatore):
     pren = client.get("/api/prenotazioni?mie=1", headers=spettatore).get_json()[0]
     r = client.get(f"/api/prenotazioni/{pren['id']}/qr", headers=spettatore)
@@ -355,7 +356,7 @@ def test_TC38_manutenzione_periodica(app, client, spettatore, db, orologio):
     with app.app_context():
         esito = manutenzione.esegui()
         assert esito["promemoria"] > 0
-        assert esito["sessioni_scadute"] >= 1  # le sessioni aperti all'inizio del test sono scadute
+        assert esito["sessioni_scadute"] >= 1  # le sessioni aperte all'inizio del test sono scadute
         assert manutenzione.esegui()["promemoria"] == 0  # nessun doppio invio
     assert db.execute("SELECT COUNT(*) FROM notifiche WHERE oggetto LIKE 'Promemoria%' AND utente_id = "
                       "(SELECT id FROM utenti WHERE email = 'anna.rinaldi@example.com')").fetchone()[0] == 1
@@ -366,10 +367,9 @@ def test_TC38_manutenzione_periodica(app, client, spettatore, db, orologio):
     assert db.execute("SELECT stato FROM repliche WHERE id = ?", (rep["id"],)).fetchone()[0] == "conclusa"
 
 
-# ----------------------------------------------------------- 5. concorrenza
+# 5. concorrenza
 def test_TC39_overbooking_con_richieste_concorrenti(app, client, db):
-    """La garanzia anti-overbooking verificata davvero: 12 utenti prenotano in
-    parallelo gli ultimi 5 posti di un settore. Devono riuscirci esattamente 5."""
+    # garanzia anti-overbooking 
     rep = prima_replica_futura(client)
     settore = disponibilita_settore(client, rep["id"], "Platea")
     da_occupare = settore["posti_disponibili"] - 5
@@ -403,7 +403,7 @@ def test_TC39_overbooking_con_richieste_concorrenti(app, client, db):
 
 
 def test_spettacolo_ritirato_non_prenotabile(client, db, admin, spettatore):
-    """Uno spettacolo ritirato non accetta prenotazioni né iscrizioni in lista d'attesa."""
+    # uno spettacolo ritirato non accetta prenotazioni né iscrizioni in lista d'attesa 
     rep = prima_replica_futura(client)
     settore = disponibilita_settore(client, rep["id"], "Platea")
     assert client.delete(f"/api/spettacoli/{rep['spettacolo_id']}", headers=admin).status_code == 204
@@ -416,7 +416,7 @@ def test_spettacolo_ritirato_non_prenotabile(client, db, admin, spettatore):
 
 
 def test_ultima_replica_esclude_future_e_annullate(client, db):
-    """ultima_replica è l'ultima data andata in scena: non conta le repliche future né quelle annullate."""
+    # ultima_replica è l'ultima data andata in scena 
     adesso = tempo.minuti()
     sid = db.execute("SELECT spettacolo_id FROM repliche WHERE stato = 'conclusa' ORDER BY data_ora LIMIT 1").fetchone()[0]
 
@@ -431,7 +431,7 @@ def test_ultima_replica_esclude_future_e_annullate(client, db):
 
 
 def test_prenotazione_con_piu_tariffe(client, spettatore):
-    """Un biglietto per tariffa, ognuno con il proprio codice, e un solo messaggio di conferma."""
+    # un biglietto per tariffa e messaggio di conferma unico
     rep = prima_replica_futura(client)
     settore = disponibilita_settore(client, rep["id"], "Platea")
     prima = len(client.get("/api/notifiche", headers=spettatore).get_json())
@@ -464,7 +464,7 @@ def test_biglietti_non_validi(client, spettatore, biglietti):
 
 
 def test_piu_tariffe_tutto_o_niente(client, db, spettatore):
-    """Se i posti non bastano per tutti i biglietti non ne viene creato nessuno."""
+    # se i posti non bastano per tutti i biglietti non ne viene creato nessuno 
     rep = prima_replica_futura(client)
     riempi_replica(db, rep["id"], lascia_liberi=2)
     settore = next(s for s in client.get(f"/api/repliche/{rep['id']}/disponibilita").get_json()["settori"]
@@ -477,9 +477,10 @@ def test_piu_tariffe_tutto_o_niente(client, db, spettatore):
     assert db.execute("SELECT COUNT(*) FROM prenotazioni").fetchone()[0] == prima
 
 
-# ------------------------------------------------------------ notifiche e account
+# notifiche e account
 def test_notifiche_lette_e_non_lette(client):
-    """Contatore, lettura singola e di tutte; le notifiche altrui non sono raggiungibili."""
+    # contatore, lettura singola e di tutte
+    # notifiche di altri utenti non sono raggiungibili
     a, b = nuovo_utente(client), nuovo_utente(client)
     conta = lambda h: client.get("/api/notifiche/non-lette", headers=h).get_json()["non_lette"]  # noqa: E731
     assert conta(a) == 1
@@ -494,7 +495,7 @@ def test_notifiche_lette_e_non_lette(client):
 
 
 def test_modifica_dati_personali(client):
-    """Nome e cognome si cambiano liberamente, l'email solo con la password."""
+    # nome e cognome si cambiano liberamente, per l'email viene richiesta la password
     h = nuovo_utente(client)
     r = client.patch("/api/auth/me", headers=h, json={"nome": "Anna", "cognome": "Bianchi"})
     assert r.status_code == 200 and (r.get_json()["nome"], r.get_json()["cognome"]) == ("Anna", "Bianchi")
@@ -510,7 +511,8 @@ def test_modifica_dati_personali(client):
 
 
 def test_cambio_password(client):
-    """Serve la password attuale; le altre sessioni vengono chiuse, quella in uso resta."""
+    # serve la password attuale
+    # le altre sessioni vengono chiuse, quella in uso resta
     h = nuovo_utente(client)
     email = client.get("/api/auth/me", headers=h).get_json()["email"]
     altra = login(client, email, "Sicura123")
@@ -534,9 +536,8 @@ def test_password_errata_ripetuta_blocca(client):
     assert esiti == [403] * 5 + [429]
 
 
-# ------------------------------------------------------------ prenotazione senza account
+# prenotazione come ospite (senza account)
 OSPITE = {"nome": "Ugo", "cognome": "Verdi", "email": "ugo@posta.test", "consenso_privacy": True}
-
 
 def prenota_ospite(client, replica_id, posti=1, **ospite):
     return client.post("/api/prenotazioni", json={
@@ -566,7 +567,7 @@ def test_ospite_dati_obbligatori_e_limiti(client):
 
 
 def test_ospite_con_email_di_un_account(client, spettatore):
-    """Si può prenotare senza accedere anche con l'email di un account, che non viene modificato."""
+    # si può prenotare senza accedere anche con l'email di un account
     prima = client.get("/api/prenotazioni", headers=spettatore).get_json()
     r = prenota_ospite(client, prima_replica_futura(client)["id"], email="anna.rinaldi@example.com")
     assert r.status_code == 201
@@ -577,7 +578,7 @@ def test_ospite_con_email_di_un_account(client, spettatore):
 
 
 def test_ospite_codice_o_email_sbagliati(client, spettatore):
-    """Servono entrambi, i tentativi sono limitati e i biglietti di chi ha un account restano privati."""
+    # i tentativi sono limitati e i biglietti di chi ha un account restano privati 
     codice = prenota_ospite(client, prima_replica_futura(client)["id"]).get_json()["prenotazioni"][0]["codice"]
     cerca = lambda c, e: client.post("/api/prenotazioni/ospite", json={"codice": c, "email": e}).status_code  # noqa: E731
     assert cerca(codice, "altro@posta.test") == 404
@@ -586,7 +587,7 @@ def test_ospite_codice_o_email_sbagliati(client, spettatore):
 
 
 def test_ospite_non_e_un_account(client, db):
-    """Non compare tra gli utenti e chi si registra dopo con la stessa email non vede i suoi biglietti."""
+    # non compare tra gli utenti e chi si registra dopo con la stessa email non vede i suoi biglietti
     admin = accedi_come(client, "admin")
     prima = len(client.get("/api/utenti", headers=admin).get_json())
     prenota_ospite(client, prima_replica_futura(client)["id"])
