@@ -16,12 +16,12 @@
 # d) prima del ripristino, il database attuale viene salvato in una copia di sicurezza;
 # e) creazione e il ripristino vengono annotati nel registro di audit
 
-# Pianificazione giornaliera:
-# Dove conservare le copie (altro disco, altra sede, cifratura) è una scelta organizzativa (vedi documento dedicato docs/nis2.md)
+# Pianificazione giornaliera
+# Dove conservare le copie (altro disco, altra sede, cifratura) è una scelta organizzativa (vedi doc dedicato docs/nis2.md)
 
-# IMPORTANTE: Il ripristino va eseguito a server fermo
+# IMPORTANTE: il ripristino va eseguito a server fermo
 
-####################################################################################################################
+###########################################################################################################################
 
 import argparse
 import hashlib
@@ -128,7 +128,6 @@ def ripristina(percorso: str | Path, db_path: str = DB_PREDEFINITO,
                cartella: str = CARTELLA_PREDEFINITA) -> Path | None:
 
     # Ripristina un backup verificato e restituisce la copia di sicurezza del db sostituito
-
     ok, motivo = verifica_backup(percorso)
     if not ok:
         raise ValueError(f"Ripristino annullato: {motivo}")

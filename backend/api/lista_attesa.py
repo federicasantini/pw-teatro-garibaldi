@@ -2,7 +2,7 @@
 #                                           API della lista d'attesa                                             #
 ####################################################################################################################
 
-# Avvisa gli spettatori quando si liberano posti su una replica esaurita.
+# Avvisa gli spettatori quando si liberano posti su una replica esaurita
 
 from flask import Blueprint, jsonify
 

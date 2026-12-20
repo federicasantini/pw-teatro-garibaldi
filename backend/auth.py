@@ -1,10 +1,10 @@
 ####################################################################################################################
-#                                     Autenticazione e controllo degli accessi                                        #
+#                                     Autenticazione e controllo degli accessi                                     #
 ####################################################################################################################
 
-#L' Autenticazione è basata su:
-# a) token;
-# b) protezione dagli attacchi a forza bruta;
+#L'autenticazione è basata su:
+# a) token
+# b) protezione dagli attacchi a forza bruta
 # c) controllo degli accessi per ruolo
 
 import hashlib
@@ -26,19 +26,17 @@ FINESTRA_TENTATIVI = timedelta(minutes=15)
 MAX_TENTATIVI_PER_EMAIL = 5
 MAX_TENTATIVI_PER_IP = 20
 
-# Gerarchia dei ruoli: un ruolo eredita i permessi di quelli di livello inferiore
+# Gerarchia dei ruoli >>> un ruolo eredita i permessi di quelli di livello inferiore
 LIVELLO_RUOLO = {"spettatore": 1, "operatore": 2, "admin": 3}
 
 
 def hash_token(token: str) -> str:
-    # Nel database viene conservata solo l'impronta SHA-256 del token
-
+    # nel db viene conservata solo l'impronta SHA-256 del token
     return hashlib.sha256(token.encode()).hexdigest()
 
 
 def crea_sessione(utente_id: int) -> str:
     # Genera un token casuale e registra l'hash
-
     token = secrets.token_urlsafe(32)
     ora = tempo.adesso()
 
@@ -63,7 +61,7 @@ def _token_dalla_richiesta() -> str | None:
 
 
 def utente_corrente() -> dict | None:
-    # Restituisce l'utente associato al token
+    # restituisce l'utente associato al token
     if "utente" in g:
         return g.utente
     token = _token_dalla_richiesta()
@@ -85,8 +83,7 @@ def is_staff(utente: dict) -> bool:
 
 
 def login_richiesto(ruolo_minimo: str = "spettatore"):
-    # Consente l'accesso solo agli utenti autenticati con ruolo adeguato
-
+    # consente l'accesso solo agli utenti autenticati con ruolo adeguato
     def dec(view):
         @wraps(view)
         def wrapper(*args, **kwargs):
@@ -104,16 +101,13 @@ def login_richiesto(ruolo_minimo: str = "spettatore"):
 
 
 def ip_client() -> str:
-
     # Configurare werkzeug.middleware.proxy_fix.ProxyFix dietro al reverse proxy
     # cosicché remote_addr contenga l'indirizzo reale del client
     return request.remote_addr or "sconosciuto"
 
 
 def verifica_tentativi(email: str) -> None:
-
-    # Blocca temporaneamente l'accesso dopo troppi tentativi falliti (per account e per indirizzo IP)
-
+    # blocca temporaneamente l'accesso dopo troppi tentativi falliti (per account e per indirizzo IP)
     da = tempo.istante(tempo.adesso() - FINESTRA_TENTATIVI)
     per_email = query_one("SELECT COUNT(*) AS n FROM tentativi_login WHERE email = ? AND quando > ?",
                           (email, da))["n"]
@@ -133,7 +127,7 @@ def registra_tentativo_fallito(email: str) -> None:
 
 
 def elimina_altre_sessioni(utente_id: int, token: str) -> None:
-    # Chiude gli accessi su altri dispositivi e mantiene quello in uso
+    # chiude gli accessi su altri dispositivi e mantiene quello in uso
     modifica("DELETE FROM sessioni WHERE utente_id = ? AND token_hash <> ?", (utente_id, hash_token(token)))
 
 

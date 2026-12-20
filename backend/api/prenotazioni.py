@@ -1,8 +1,8 @@
-####################################################################################################################
+###################################################################################################################
 #                           API di prenotazione, QR code e check-in                                               #
-####################################################################################################################
+###################################################################################################################
 
-# Gestisce creazione, consultazione, annullamento e convalida delle prenotazioni.
+# Creazione, consultazione, annullamento e convalida delle prenotazioni
 
 import io
 import secrets
@@ -24,10 +24,10 @@ from .lista_attesa import notifica_posti_liberati
 bp = Blueprint("prenotazioni", __name__)
 
 MAX_POSTI_PER_PRENOTAZIONE = 6
-MAX_POSTI_PER_UTENTE_REPLICA = 6     # tetto complessivo per utente e replica (per bloccare il possibile bagarinaggio)
+MAX_POSTI_PER_UTENTE_REPLICA = 6     # tetto complessivo per utente e replica (per bloccare il bagarinaggio)
 ORE_LIMITE_ANNULLAMENTO = 24
-CHECK_IN_APERTURA = timedelta(hours=2)  # il check-in apre 2 ore prima dell'inizio
-DURATA_PREDEFINITA_MIN = 120            # e chiude a fine spettacolo (durata o 2 ore se ignota)
+CHECK_IN_APERTURA = timedelta(hours=2)  # il check-in apre 2h prima dell'inizio
+DURATA_PREDEFINITA_MIN = 120            # e chiude a fine spettacolo (durata o 2h se ignota)
 STATI = ("confermata", "annullata", "utilizzata")
 ALFABETO_CODICE = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # senza caratteri ambigui (O/0, I/1)
 
@@ -69,8 +69,7 @@ def tariffe():
 
 
 def _leggi_biglietti(dati: dict) -> list[tuple[dict, int]]:
-    # Coppie (tariffa, numero di posti): da `biglietti` per più tariffe insieme, oppure da `tariffa_id` e `num_posti`
-
+    # Coppie (tariffa, numero di posti) >>>> da biglietti per più tariffe insieme oppure da tariffa_id e num_posti
     if "biglietti" in dati:
         voci = dati["biglietti"]
         if not isinstance(voci, list) or not voci or not all(isinstance(v, dict) for v in voci):
@@ -98,9 +97,8 @@ def _leggi_biglietti(dati: dict) -> list[tuple[dict, int]]:
 
 
 def _leggi_ospite(dati) -> dict:
-    # Dati di chi prenota senza accedere: l'email serve per inviare i biglietti
-    # Può essere anche quella di un account, ma senza login la prenotazione non viene collegata a quell'account
-
+    # Dati di chi prenota senza accedere >>>> l'email serve per inviare i biglietti
+    # può essere anche quella di un account, ma senza login la prenotazione non viene collegata a quell'account
     if not isinstance(dati, dict):
         raise ApiError(422, "Il campo 'ospite' deve contenere nome, cognome ed email")
     richiesti(dati, "nome", "cognome", "email")
@@ -112,7 +110,7 @@ def _leggi_ospite(dati) -> dict:
 
 
 def _registra_ospite(ospite: dict) -> int:
-    # Riga senza credenziali: l'indirizzo in `email` è fittizio e la password non è valida, quindi non può accedere
+    # riga senza credenziali >>>> l'indirizzo in email è fittizio e la password non è valida
     return execute(
         """INSERT INTO utenti (nome, cognome, email, password_hash, consenso_privacy, data_registrazione, email_ospite)
            VALUES (?, ?, ?, '!', 1, ?, ?)""",
@@ -122,10 +120,9 @@ def _registra_ospite(ospite: dict) -> int:
 
 @bp.post("/prenotazioni")
 def crea_prenotazione():
-    # Prenota un utente autenticato oppure, senza account, chi indica i propri dati nel campo `ospite`
-    # Con più tariffe viene creato un biglietto per tariffa, ognuno con il proprio codice d'ingresso:
+    # prenota un utente autenticato oppure chi senza account indica i propri dati nel campo ospite
+    # con più tariffe viene creato un biglietto per tariffa, ognuno con il proprio codice
     # la riduzione si verifica solo su chi ne ha diritto e ogni biglietto si può annullare da solo
-
     utente = utente_corrente()
     dati = corpo_json() if utente or request.is_json else {}
     if utente is None and "ospite" not in dati:
@@ -137,9 +134,8 @@ def crea_prenotazione():
     num_posti = sum(n for _, n in biglietti)
     ospite = None if utente else _leggi_ospite(dati["ospite"])
 
-    # La transazione con lock immediato rende atomiche la verifica della disponibilità
-    # e l'inserimento: due richieste concorrenti non possono vendere gli stessi posti
-
+    # la transazione con lock immediato rende atomiche la verifica della disponibilità
+    # e l'inserimento >>>> due richieste concorrenti non possono vendere gli stessi posti
     with transazione():
         replica = query_one("""SELECT r.*, s.attivo FROM repliche r JOIN spettacoli s ON s.id = r.spettacolo_id
                                WHERE r.id = ?""", (replica_id,))
@@ -199,8 +195,7 @@ def crea_prenotazione():
 
 
 def _avvisa_conferma(nome: str, prenotazioni: list[dict], ospite: bool) -> None:
-    # Un solo messaggio anche quando i biglietti sono più di uno
-
+    # un solo messaggio anche quando i biglietti sono più di uno
     prima = prenotazioni[0]
     righe = "\n".join(f"- {p['num_posti']} x {p['tariffa']}: € {p['importo_totale']:.2f}, codice d'ingresso {p['codice']}"
                       for p in prenotazioni)
@@ -220,8 +215,7 @@ def _avvisa_conferma(nome: str, prenotazioni: list[dict], ospite: bool) -> None:
 @bp.get("/prenotazioni")
 @login_richiesto()
 def elenco_prenotazioni():
-    # Lo spettatore vede le proprie prenotazioni, operatore e admin le vedono tutte
-
+    # lo spettatore vede le proprie prenotazioni, operatore e admin le vedono tutte
     utente = utente_corrente()
     condizioni, params = [], []
     if not is_staff(utente) or request.args.get("mie") == "1":
@@ -240,8 +234,7 @@ def elenco_prenotazioni():
 
 
 def annulla(pren: dict, motivo: str | None = None) -> bool:
-    # Annulla una prenotazione confermata
-
+    # annulla una prenotazione confermata
     if not modifica("UPDATE prenotazioni SET stato = 'annullata', annullata_il = ? WHERE id = ? AND stato = 'confermata'",
                     (tempo.istante(), pren["id"])):
         return False
@@ -279,10 +272,10 @@ def annulla_prenotazione(pid):
     return "", 204
 
 
-# ------------------------------------------------- Prenotazioni senza account
+# Prenotazioni come ospite
 def _prenotazione_ospite() -> dict:
-    # Codice ed email insieme fanno da credenziale: stesso limite di tentativi del login e messaggio generico
-
+    # codice ed email insieme fanno da credenziale
+    # stesso limite di tentativi del login
     dati = corpo_json()
     richiesti(dati, "codice", "email")
     codice, email = testo(dati["codice"], "codice", 20).upper(), email_valida(dati["email"])
@@ -330,13 +323,13 @@ def qr_code(pid):
 @bp.post("/prenotazioni/check-in")
 @login_richiesto("operatore")
 def check_in():
-    # Convalida all'ingresso del codice prenotazione (digitato o letto dal QR code)
+    # convalida all'ingresso del codice prenotazione (digitato o letto dal QR code)
     dati = corpo_json()
     richiesti(dati, "codice")
     codice = testo(dati["codice"], "codice", 20).upper()
 
     def rifiuta(status: int, messaggio: str, prenotazione: dict | None = None):
-        # ogni ingresso rifiutato finisce nel registro: molti rifiuti ravvicinati
+        # ogni ingresso rifiutato finisce nel registro >>>> molti rifiuti ravvicinati
         # possono indicare biglietti falsi o copiati (rif. regola check_in_sospetti)
         registra("prenotazioni.check_in", esito="negato", oggetto=f"codice:{codice}", dettagli={"motivo": messaggio})
         raise ApiError(status, messaggio, {"prenotazione": prenotazione} if prenotazione else None)
@@ -349,9 +342,8 @@ def check_in():
     if pren["stato"] == "annullata":
         rifiuta(409, "Prenotazione annullata", pren)
 
-    # Il biglietto vale solo per la propria replica: check-in aperto da 2 ore prima dell'inizio
-    # fino al termine dello spettacolo
-
+    # Il biglietto vale solo per la propria replica
+    # check-in aperto da 2 ore prima dell'inizio fino al termine dello spettacolo
     inizio = datetime.fromisoformat(pren["data_ora"])
     fine = inizio + timedelta(minutes=pren["durata_minuti"] or DURATA_PREDEFINITA_MIN)
     ora = tempo.adesso()
@@ -362,12 +354,9 @@ def check_in():
     if ora > fine:
         rifiuta(409, f"Biglietto scaduto: lo spettacolo era il {data_leggibile(pren['data_ora'])}", pren)
 
-    # Aggiornamento condizionato: se due varchi leggono lo stesso codice nello stesso
-    # istante, solo uno trova ancora lo stato 'confermata' e convalida l'ingresso
-
+    # Aggiornamento condizionato >>>> se due varchi leggono lo stesso codice nello stesso istante solo uno convalida l'ingresso
     if not modifica("UPDATE prenotazioni SET stato = 'utilizzata', check_in_il = ? WHERE id = ? AND stato = 'confermata'",
                     (tempo.istante(ora), pren["id"])):
         rifiuta(409, "Prenotazione già utilizzata", leggi_prenotazione(pren["id"]))
     registra("prenotazioni.check_in", oggetto=f"prenotazione:{pren['id']}", dettagli={"codice": codice})
     return jsonify(leggi_prenotazione(pren["id"]))
-

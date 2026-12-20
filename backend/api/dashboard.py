@@ -2,7 +2,7 @@
 #                                      API della dashboard direzionale                                             #
 ####################################################################################################################
 
-# Espone indicatori KPI calcolati con SQL aggregato ed esportazione dei dati in CSV.
+# Espone indicatori KPI calcolati con SQL aggregato ed esportazione dei dati in CSV
 
 import csv
 import io

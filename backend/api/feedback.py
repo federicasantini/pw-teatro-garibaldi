@@ -1,8 +1,8 @@
 ####################################################################################################################
-#                                         API dei feedback degli spettatori                                       #
+#                                         API dei feedback degli spettatori                                        #
 ####################################################################################################################
 
-# Gestisce recensioni e commenti sugli spettacoli visti.
+# Gestisce recensioni e commenti sugli spettacoli visti
 
 from flask import Blueprint, jsonify
 

@@ -71,8 +71,7 @@ def intero(valore, nome: str, minimo: int | None = None, massimo: int | None = N
 
 
 def importo_cent(valore, nome: str) -> int:
-    # Converte un importo in euro in centesimi
-
+    # converte un importo in euro in centesimi
     if isinstance(valore, bool):
         raise ApiError(422, f"Il campo '{nome}' deve essere un importo")
     try:

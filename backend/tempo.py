@@ -8,7 +8,7 @@
 # I confronti tra stringhe nel database sono confronti cronologici e non si mescolano più UTC
 # (datetime('now') di SQLite) e ora locale
 
-# Le funzioni vanno richiamate come `tempo.adesso()`
+# Le funzioni vanno richiamate come tempo.adesso()
 # i test "spostano l'orologio" con monkeypatch
 
 import os

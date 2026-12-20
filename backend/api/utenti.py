@@ -1,8 +1,8 @@
-####################################################################################################################
-#                             API di utenti, autenticazione e GDPR                                              #
-####################################################################################################################
+##################################################################################################################
+#                             API di utenti, autenticazione e GDPR                                               #
+##################################################################################################################
 
-# Gestisce registrazione, accesso, diritti GDPR e amministrazione degli utenti.
+# Gestisce registrazione, accesso, diritti GDPR e amministrazione degli utenti
 
 import secrets
 
@@ -97,8 +97,7 @@ def me():
 
 
 def _conferma_password(utente: dict, password, azione: str) -> None:
-    # Richiesta prima delle operazioni delicate; gli errori contano come tentativi di accesso falliti
-
+    #richiesta prima delle operazioni delicate >>>> gli errori contano come tentativi di accesso falliti
     verifica_tentativi(utente["email"])
     riga = query_one("SELECT password_hash FROM utenti WHERE id = ?", (utente["id"],))
     if not isinstance(password, str) or not check_password_hash(riga["password_hash"], password):
@@ -111,8 +110,7 @@ def _conferma_password(utente: dict, password, azione: str) -> None:
 @bp.patch("/auth/me")
 @login_richiesto()
 def modifica_profilo():
-    # Diritto di rettifica (art. 16 GDPR); per cambiare l'email, usata per l'accesso, serve la password
-
+    # diritto di rettifica (art. 16 GDPR) >>>> per cambiare l'email usata per l'accesso serve la password
     dati = corpo_json()
     utente = utente_corrente()
     nome = testo(dati.get("nome", utente["nome"]), "nome", 100)
@@ -148,7 +146,7 @@ def cambia_password():
     return "", 204
 
 
-# ------------------------------------------------- Notifiche
+# Notifiche
 @bp.get("/notifiche")
 @login_richiesto()
 def mie_notifiche():
@@ -183,12 +181,11 @@ def segna_tutte_lette():
     return "", 204
 
 
-# ------------------------------------------------- Diritti GDPR
+# Diritti GDPR
 @bp.get("/auth/me/dati")
 @login_richiesto()
 def esporta_dati():
-    # Diritto di accesso e portabilità (artt. 15 e 20 GDPR)
-
+    # diritto di accesso e portabilità (artt. 15 e 20 GDPR)
     uid = utente_corrente()["id"]
     dati = {
         "esportato_il": tempo.istante(),
@@ -215,9 +212,8 @@ def esporta_dati():
 @bp.delete("/auth/me")
 @login_richiesto()
 def elimina_account():
-    # Diritto alla cancellazione (art. 17 GDPR): i dati identificativi vengono cancellati in modo irreversibile
-    # ma restano anonimi i movimenti necessari per la contabilità e i voti (recensioni) per le statistiche
-
+    # Diritto alla cancellazione (art. 17 GDPR) >>>> i dati identificativi vengono cancellati in modo irreversibile
+    # ma restano anonimi i movimenti per la contabilità e le recensioni per le statistiche
     dati = corpo_json()
     utente = utente_corrente()
     _conferma_password(utente, dati.get("password"), "account.eliminato")
@@ -247,7 +243,7 @@ def elimina_account():
     return "", 204
 
 
-# ---------------------------------------------------------------- amministrazione
+# Amministrazione
 @bp.get("/utenti")
 @login_richiesto("admin")
 def elenco_utenti():

@@ -29,7 +29,7 @@ IMMAGINE_MAX_BYTE = 5 * 1024 * 1024    # 5 MB per file
 # nomi dei file generati dal server così quando l'immagine cambia possono essere cancellati solo questi
 NOME_CARICATO = re.compile(r"spettacolo-\d+-[0-9a-f]{8}\.(jpg|png|webp)")
 
-DURATA_PREDEFINITA_MIN = 120   # se lo spettacolo non ha durata si assumono 2 ore
+DURATA_PREDEFINITA_MIN = 120   # se lo spettacolo non ha durata si assumono 2h
 CAMBIO_SCENA_MIN = 60          # intervallo minimo tra la fine di una replica e l'inizio della successiva
 
 # Transizioni di stato consentite per una replica
