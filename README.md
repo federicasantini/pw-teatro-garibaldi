@@ -16,9 +16,9 @@ La trasformazione digitale del Teatro Garibaldi: progettazione e sviluppo di un'
 
 **Descrizione**
 
-Prototipo di piattaforma web per la digitalizzazione dei processi di un teatro: programmazione, prenotazione dei posti, biglietto con QR code, lista d'attesa, area personale con messaggi, check-in all'ingresso, raccolta delle recensioni, gestione del catalogo con repliche, dashboard con indicatori di attività esportabili in CSV per gli amministratori.
+Prototipo di piattaforma web per la digitalizzazione dei processi di un teatro: programmazione, prenotazione dei posti, biglietto con QR code, lista d'attesa, area personale con messaggi, check-in all'ingresso, raccolta delle recensioni, gestione del catalogo con repliche, dashboard con indicatori di attività esportabili per gli amministratori.
 
-Il caso di studio è il **Teatro Garibaldi di Mazara del Vallo**, piccolo teatro storico siciliano di proprietà comunale e gestito direttamente dal Comune. I dati dimostrativi riproducono la sala di **92 posti**, suddivisi in platea (52), palchi (28) e loggione (12). La ripartizione per settore, i prezzi e gli spettacoli sono ipotetici.
+Il caso di studio è il **Teatro Garibaldi di Mazara del Vallo**, piccolo teatro storico siciliano di proprietà comunale e, ad oggi, gestito direttamente dal Comune. I dati dimostrativi riproducono la sala di **92 posti**, suddivisi in platea (52), palchi (28) e loggione (12). La ripartizione per settore, i prezzi e gli spettacoli sono ipotetici.
 
 
 ## Stack tecnologico
@@ -39,46 +39,50 @@ teatro-garibaldi/
 │ ├── app.py # application factory Flask, blueprint, intestazioni di sicurezza, file statici
 │ ├── db.py # connessione SQLite, transazioni e funzioni di accesso ai dati
 │ ├── schema.sql # schema relazionale (tabelle, vincoli, indici, vista)
-│ ├── seed.py # dati dimostrativi della stagione (non sovrascrive senza --reset)
-│ ├── auth.py # sessioni a token (hash), limite tentativi di accesso, RBAC
-│ ├── audit.py # registro di audit e log di sicurezza in JSON
+│ ├── seed.py # dati dimostrativi della stagione
+│ ├── auth.py # sessioni a token, limite tentativi di accesso, RBAC
+│ ├── audit.py # registro di audit e log di sicurezza
 │ ├── rilevamento.py # regole di rilevamento e avvisi di sicurezza
 │ ├── backup.py # backup verificati (SHA-256), rotazione e ripristino
 │ ├── tempo.py # data/ora uniformi nel fuso del teatro
-│ ├── notifiche.py # messaggi agli utenti (posta in uscita simulata)
+│ ├── notifiche.py # messaggi agli utenti (pagina notifiche ed email)
+│ ├── posta.py # spedizione delle email via SMTP
 │ ├── manutenzione.py # attività periodiche: promemoria, chiusura repliche, pulizia
 │ ├── validation.py # validazione dell'input
-│ ├── errors.py # errori uniformi in JSON
+│ ├── errors.py # errori
 │ └── api/ # endpoint REST: utenti, catalogo, prenotazioni, lista_attesa, feedback, dashboard
 ├── frontend/
-│ ├── index.html # programma con ricerca e filtri
+│ ├── index.html # homepage
+│ ├── spettacoli.html # spettacoli in programma e passati, calendario, ricerca e filtri
 │ ├── spettacolo.html # dettaglio, prenotazione, recensioni
+│ ├── prenotazione.html # biglietto di chi ha prenotato senza account
 │ ├── accedi.html # login e registrazione
-│ ├── area-personale.html
+│ ├── area-personale.html # biglietti con QR code e liste d'attesa
+│ ├── notifiche.html # notifiche lette e non lette
+│ ├── account.html # dati personali, cambio password, esportazione ed eliminazione utente
 │ ├── gestione.html # back-office: dashboard, check-in, spettacoli, repliche, utenti
 │ ├── privacy.html # informativa sul trattamento dei dati
 │ ├── accessibilita.html # bozza della dichiarazione di accessibilità (modello AgID per le PA)
-│ ├── vendor/design-tokens-italia/ # variables.css: token --it-* di Designers Italia
-│ ├── vendor/bootstrap-italia/ # kit Designers Italia (CSS, JS, icone, font) servito in locale
+│ ├── vendor/design-tokens-italia/ # variables.css token di Designers Italia
+│ ├── vendor/bootstrap-italia/ # kit Designers Italia (CSS, JS, icone, font)
 │ ├── css/fonts.css # font del kit (Titillium Web, Roboto Mono, Lora)
-│ ├── css/style.css # personalizzazioni sopra il kit
-│ └── js/ # api.js, ui.js e pagine/ (uno script per pagina)
+│ ├── css/style.css # customizzazioni
+│ └── js/ # api.js, ui.js e pagine/ uno script per pagina
 ├── test/ # conftest.py, test_api.py, test_miglioramenti.py, test_sicurezza.py
 ├── docs/nis2.md # la piattaforma e la direttiva NIS2 (sezione della relazione)
-├── .github/workflows/ci.yml # lint + test automatici a ogni push
+├── .github/workflows/ci.yml # lint + test automatici
 ├── docs/diagrammi/ # architettura, ER, casi d'uso, sequenza, stati
 ├── docs/screenshot/ # schermate del prototipo
-├── scripts/screenshot.py # rigenera le schermate (Playwright)
+├── scripts/screenshot.py # rigenera le schermate
 └── requirements.txt
 ```
 
 ## Esecuzione
 
 ```bash
-# 1. ambiente virtuale e dipendenze
+# 1. ambiente virtuale e dipendenze (dalla cartella del progetto)
 python -m venv .venv
-source .venv/bin/activate 
-cd project-work-main
+source .venv/bin/activate
 pip install -r requirements.txt
   # per Windows usare: .venv\Scripts\activate
 
@@ -97,9 +101,21 @@ Variabili d'ambiente (facoltative)
 | Variabile | Predefinito | Significato |
 |---|---|---|
 | `TG_DATABASE` | `data/teatro.db` | Percorso del database |
-| `TG_DEBUG` | – | `1` attiva il debugger di Flask (solo in sviluppo: consente di eseguire codice) |
+| `TG_DEBUG` | – | `1` attiva il debugger di Flask |
 | `TG_HOST` / `TG_PORT` | `127.0.0.1` / `5000` | Indirizzo e porta di ascolto |
 | `TG_FUSO_ORARIO` | `Europe/Rome` | Fuso orario del teatro, usato per tutte le date |
+
+### Invio delle email
+
+Conferme, annullamenti, promemoria e avvisi vengono salvati nella pagina *Notifiche* e, se la posta è configurata, inviati anche via email: all'indirizzo dell'account o, per chi prenota senza account, a quello indicato prima della conferma. La conferma ha in allegato il QR code di ogni biglietto.
+
+Per attivare l'invio:
+
+1. copiare `.env.example` in `.env` e compilare server, utente e password (con Gmail serve una [password per le app](https://myaccount.google.com/apppasswords));
+2. provare la configurazione con `python -m backend.posta indirizzo@esempio.it`;
+3. riavviare il server.
+
+Il file `.env` è escluso da git. Con `TG_SMTP_SOLO_A` tutte le email arrivano a una sola casella di prova; senza, gli account dimostrativi (`example.com`, `teatrogaribaldi.it`) sono esclusi dall'invio perché le caselle non esistono. Se il server di posta non risponde, il sito continua a funzionare e l'errore viene scritto nel log.
 
 Attività periodiche (promemoria il giorno prima dell'evento prenotato, chiusura automatica delle repliche
 terminate, pulizia di sessioni e gestione tentativi di accesso), da pianificare ad esempio ogni ora con `cron` o con:
@@ -152,9 +168,14 @@ python -m pytest -v
 | POST | `/api/auth/login` | – | Autentica e restituisce `{token, utente}` |
 | POST | `/api/auth/logout` | – | Invalida il token |
 | GET | `/api/auth/me` | spettatore | Profilo dell'utente autenticato |
-| GET | `/api/auth/me/dati` | spettatore | Esporta tutti i propri dati personali in JSON (rif. GDPR artt. 15 e 20) |
-| DELETE | `/api/auth/me` | spettatore | Elimina e anonimizza l'account, con conferma della password (art. 17) |
-| GET | `/api/notifiche` | spettatore | Messaggi ricevuti (conferme, annullamenti, promemoria, lista d'attesa) |
+| PATCH | `/api/auth/me` | spettatore | Modifica nome, cognome ed email (per l'email serve `password`) |
+| PUT | `/api/auth/me/password` | spettatore | Cambia la password (`password_attuale`, `password_nuova`) e chiude le altre sessioni |
+| GET | `/api/auth/me/dati` | spettatore | Esporta tutti i propri dati personali in JSON |
+| DELETE | `/api/auth/me` | spettatore | Elimina e anonimizza l'account, con conferma della password |
+| GET | `/api/notifiche` | spettatore | Notifiche ricevute |
+| GET | `/api/notifiche/non-lette` | spettatore | Numero di notifiche non lette |
+| PATCH | `/api/notifiche/{id}` | spettatore | Segna una notifica come letta |
+| POST | `/api/notifiche/lette` | spettatore | Segna tutte le notifiche come lette |
 | GET | `/api/spettacoli?genere=&q=` | – | Spettacoli con prossima data e voto medio |
 | GET | `/api/spettacoli/{id}` | – | Dettaglio con elenco repliche e disponibilità |
 | POST | `/api/spettacoli` | operatore | Crea uno spettacolo |
@@ -163,19 +184,21 @@ python -m pytest -v
 | GET | `/api/repliche?da=&a=` | – | Calendario repliche con occupazione |
 | GET | `/api/repliche/{id}/disponibilita` | – | Posti liberi e prezzo per settore |
 | POST | `/api/repliche` | operatore | Programma una replica; facoltativo `prezzi: {settore_id: euro}`. Rifiuta sovrapposizioni in sala (durata + 60 min di cambio scena) |
-| PATCH | `/api/repliche/{id}` | operatore | Cambia stato: `programmata → annullata` (annulla le prenotazioni e avvisa) o `programmata → conclusa` (solo dopo l'inizio) |
+| PATCH | `/api/repliche/{id}` | operatore | Cambia stato: `programmata → annullata` o `programmata → conclusa`|
 | POST / DELETE | `/api/repliche/{id}/lista-attesa` | spettatore | Iscrizione/uscita dalla lista d'attesa di una replica esaurita |
 | GET | `/api/lista-attesa` | spettatore | Proprie iscrizioni in lista d'attesa |
 | GET | `/api/sale` | – | Sale e settori |
 | GET | `/api/tariffe` | – | Tariffe (intero e riduzioni) |
-| POST | `/api/prenotazioni` | spettatore | Prenota da 1 a 6 posti con tariffa; max 6 posti per utente ed evento (transazione anti-overbooking) |
-| GET | `/api/prenotazioni?mie=1&stato=&replica_id=` | spettatore | Proprie prenotazioni (per operatore ed admin: tutte) |
-| DELETE | `/api/prenotazioni/{id}` | spettatore | Annulla (fino a 24h prima) e avvisa la lista d'attesa |
+| POST | `/api/prenotazioni` | – | Con il token oppure senza account indicando `ospite: {nome, cognome, email, consenso_privacy}`. Prenotazione da 1 a 6 posti con una tariffa (`num_posti`, `tariffa_id`) o più tariffe insieme (`biglietti: [{tariffa_id, num_posti}]`, un codice per tariffa); max 6 posti per utente ed evento (anti-overbooking) |
+| GET | `/api/prenotazioni?mie=1&stato=&replica_id=` | spettatore | Proprie prenotazioni (per operatore e admin: tutte) |
+| POST | `/api/prenotazioni/ospite` | – | Prenotazione senza account e QR code, dati `codice` ed `email` |
+| POST | `/api/prenotazioni/ospite/annulla` | – | Annulla una prenotazione senza account, dati `codice` ed `email` |
+| DELETE | `/api/prenotazioni/{id}` | spettatore | Annulla fino a 24h prima e avvisa la lista d'attesa |
 | GET | `/api/prenotazioni/{id}/qr` | spettatore | QR code del biglietto (SVG) |
 | POST | `/api/prenotazioni/check-in` | operatore | Convalida il codice all'ingresso (da 2h prima a fine spettacolo, una sola volta anche con richieste simultanee) |
 | GET | `/api/spettacoli/{id}/feedback` | – | Recensioni di uno spettacolo |
-| POST | `/api/feedback` | spettatore | Recensioni (solo per spettacoli visti, una per spettacolo) |
-| GET | `/api/dashboard` | operatore | KPI: biglietti, incasso (realizzato/prevendita), riempimento delle repliche concluse, voti, tariffe, andamento |
+| POST | `/api/feedback` | spettatore | Recensioni (solo per spettacoli visti e una per spettacolo) |
+| GET | `/api/dashboard` | operatore | KPI: biglietti, incasso, riempimento delle repliche concluse, voti, tariffe, andamento |
 | GET | `/api/dashboard/export?dati=spettacoli\|prenotazioni` | operatore | Esportazione CSV (senza dati personali) |
 | GET | `/api/utenti` | admin | Elenco utenti |
 | PATCH | `/api/utenti/{id}` | admin | Modifica il ruolo |
@@ -203,28 +226,31 @@ Codici di stato usati: 200, 201, 204, 400 (JSON non valido), 401 (non autenticat
 
 ## Interfaccia e design system
 
-L'interfaccia è costruita con **Bootstrap Italia 2.18**, il kit di sviluppo di [Designers Italia](https://designers.italia.it/) basato su Bootstrap 5, che applica le linee guida di design per i servizi digitali della PA (font Titillium Web, palette, componenti accessibili).
+L'interfaccia è costruita con **Bootstrap Italia 2.18**, il kit di sviluppo di [Designers Italia](https://designers.italia.it/) basato su Bootstrap 5, che applica le linee guida di design per i servizi digitali della PA.
 
 | Elemento | Componente del kit |
 |---|---|
-| Testata | Header *slim* + centrale + navbar con menu laterale su mobile, menu utente a tendina |
+| Header | Header *slim* + centrale + navbar con menu laterale su mobile, menu utente a tendina (biglietti, notifiche con *badge* delle non lette, dettagli account) |
 | Navigazione | Skiplink, breadcrumb, schede (*nav-tabs*), torna su |
-| Spettacoli | Card con categoria, filtri, campo di ricerca |
-| Prenotazione | Radio con barre *progress*, *select* del kit, alert di esito |
+| Home | *Hero* con testo, *carousel* con i prossimi spettacoli |
+| Spettacoli | Card con categoria, filtri, campo di ricerca, schede *nav-tabs* Elenco/Calendario |
+| Prenotazione | *Stepper* in tre passaggi (data, posti, riepilogo), radio con barre *progress*, *select* del kit, alert di esito |
 | Recensioni | Componente *rating* a stelle, *collapse* |
-| Area personale | Card dei biglietti, *accordion* dei messaggi, *callout* privacy, finestra *modal* per la cancellazione |
+| I miei biglietti | Card dei biglietti con QR code |
+| Notifiche | *Accordion* con icona per tipo e *badge* "Nuova" |
+| Dettagli account | Form dei dati e della password, *callout* privacy, finestra *modal* per la cancellazione |
 | Area gestione | Card KPI, grafici con *progress*, tabelle, form, *notification* di conferma |
 | Accesso | Campo password con mostra/nascondi, *checkbox*, *callout* |
-| Piè di pagina | *Footer* con colonne di link e *small prints* |
+| Footer | *Footer* con colonne di link e *small prints* |
 
-Le personalizzazioni (`css/style.css`) usano **le variabili dei Design Tokens Italia 1.3.3** (`frontend/vendor/design-tokens-italia/variables.css`) per colori, tipografia, spaziature, bordi, raggi e dimensioni delle icone: nessun colore è scritto a mano. Anche le locandine dei generi usano famiglie di colore dei token (blue, slate, teal, seagreen, orange).
+Le personalizzazioni (`css/style.css`) usano **le variabili dei Design Tokens Italia 1.3.3** (`frontend/vendor/design-tokens-italia/variables.css`) per colori, tipografia, spaziature, bordi, raggi e dimensioni delle icone. Anche le locandine dei generi usano famiglie di colore dei token (blue, slate, teal, seagreen, orange).
 
 ### Accessibilità
 
 - Contrasti WCAG 2.1 AA: testo ≥ 4,5:1, contorni dei controlli e indicatori grafici ≥ 3:1;
-- Verifica con axe-core (WCAG 2.0/2.1 A e AA) su 13 pagine e stati: nessuna violazione rilevata;
+- Verifica con axe-core (WCAG 2.0/2.1 A e AA) su 29 pagine e stati, a 1280 e 320 pixel: nessuna violazione rilevata;
 - Nessuno scorrimento orizzontale a 320 pixel di larghezza; prenotazione completabile da tastiera;
-- Bozza della **dichiarazione di accessibilità** in `frontend/accessibilita.html`, raggiungibile tramite link nel footer, con le non conformità note (grafico giornaliero senza alternativa testuale e scadenza della sessione senza preavviso) e le parti da completare.
+- Bozza della **dichiarazione di accessibilità** in `frontend/accessibilita.html`, raggiungibile tramite link nel footer, con le non conformità note (grafico giornaliero senza testo alternativo e scadenza della sessione senza preavviso) e i dati che può fornire solo il Comune.
 
 Il kit (CSS, bundle JS con Popper, sprite delle icone, font) è incluso in `frontend/vendor/` e servito dallo stesso server: non è presente alcuna richiesta a CDN, coerente con la Content Security Policy. Le conferme usano la finestra modale del kit al posto di `confirm()`.
 
@@ -232,8 +258,9 @@ Il kit (CSS, bundle JS con Popper, sprite delle icone, font) è incluso in `fron
 
 - Password con hash (Werkzeug); token di sessione casuali a 256 bit, salvati nel database **solo come hash SHA-256**, con scadenza a 8 ore;
 - Dopo 5 accessi falliti in 15 minuti per lo stesso account (o 20 dallo stesso IP) la login risponde `429` con `Retry-After`;
+- Cambio password, cambio email ed eliminazione dell'account richiedono la password attuale, con lo stesso limite di tentativi della login;
 - Controllo degli accessi per ruolo; validazione del tipo e della lunghezza di ogni campo in ingresso; SQL parametrico;
-- Intestazioni `Content-Security-Policy` (niente script inline o esterni, solo risorse dello stesso sito), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`; `Cache-Control: no-store`
+- Intestazioni `Content-Security-Policy` (niente script inline o esterni, solo risorse dello stesso sito, con la sola eccezione della mappa di Google Maps caricata su richiesta), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`; `Cache-Control: no-store`
  sulle API;
 - Operazioni concorrenti sicure: prenotazione in transazione `BEGIN IMMEDIATE`; check-in e annullamenti con aggiornamenti condizionati (`... WHERE stato = 'confermata'`), verificati da test con richieste parallele;
 - Debugger disattivato di default.
@@ -251,13 +278,15 @@ L'analisi di applicabilità della NIS2 al teatro, la corrispondenza con le misur
 ## Protezione dei dati (GDPR)
 
 - Consenso esplicito in registrazione;
-- Accesso e portabilità: l'utente scarica in JSON tutti i propri dati dall'area personale;
+- Accesso e portabilità: l'utente scarica in JSON tutti i propri dati dalla pagina *Dettagli account*;
+- Rettifica: nome, cognome ed email si modificano dalla stessa pagina;
 - Cancellazione: quando l'account viene eliminato, viene anonimizzato in modo irreversibile; le prenotazioni future sono annullate, le sessioni, i messaggi e i commenti sono eliminati; restano, senza dati identificativi, i movimenti utili alla contabilità e i voti per le statistiche;
+- Prenotazione senza account: nome, cognome ed email vengono resi anonimi 30 giorni dopo lo spettacolo (`backend.manutenzione`);
 - Minimizzazione: le esportazioni CSV per la direzione non contengono dati personali.
 
 ## Note sul prototipo
 I dati sono simulati: il Teatro Garibaldi è trattato come caso di studio e utenti, spettacoli e date della stagione sono ipotetici.
 
-Le email non vengono spedite: i messaggi (conferme, annullamenti, promemoria, avvisi della lista d'attesa) sono salvati nella tabella `notifiche` e mostrati nell'area personale. Per l'invio reale è necessario sostituire la funzione `invia` in `backend/notifiche.py` con una spedizione SMTP.
+Senza un server di posta configurato le email non partono: i messaggi restano consultabili nella pagina *Notifiche*.
 
-La lettura del QR code da fotocamera usa l'API nativa `BarcodeDetector` (Chrome, Edge, Android); sugli altri browser resta disponibile l'inserimento manuale del codice.
+La lettura del QR code da fotocamera usa l'API nativa `BarcodeDetector` (per Chrome, Edge, Android); sugli altri browser resta disponibile l'inserimento manuale del codice.
