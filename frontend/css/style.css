@@ -9,6 +9,31 @@
 ###########################################################################################
 */
 
+/* COLORE PRIMARY #003153*/
+:root {
+  /* Palette dal più scuro al più chiaro */
+  --tema-100: #0e0e23;
+  --tema-200: #0e142d;
+  --tema-300: #0a2241;
+  --tema-400: #003153;
+  --tema-500: #174463;
+  --tema-600: #2c5571;
+  --tema-chiaro: #d6e8f5;
+  --tema-chiarissimo: #eff6fb;
+
+  --it-color-background-primary: var(--tema-400);
+  --it-color-background-primary-hover: var(--tema-300);
+  --it-color-background-primary-active: var(--tema-200);
+  --it-color-background-primary-muted: var(--tema-500);
+  --it-color-background-primary-deep: var(--tema-200);
+  --it-color-background-primary-light: var(--tema-chiaro);
+  --it-color-background-primary-lighter: var(--tema-chiarissimo);
+  --it-color-border-primary: var(--tema-400);
+  --it-color-border-primary-hover: var(--tema-300);
+  --it-color-border-primary-active: var(--tema-200);
+  --it-color-text-primary: var(--tema-400);
+}
+
 [hidden] {
   display: none !important;
 }
@@ -35,6 +60,20 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
 .it-footer .logo-teatro {
   width: var(--it-icon-size-l);
   height: var(--it-icon-size-l);
+}
+
+/* Link del footer: sottolineati solo al passaggio del mouse e con il focus della tastiera.
+   Il secondo selettore serve a superare la regola del kit per le liste di link */
+.it-footer a,
+.it-footer-main .link-list-wrapper ul li a:not(.disabled) {
+  text-decoration: none;
+}
+
+.it-footer a:hover,
+.it-footer a:focus-visible,
+.it-footer-main .link-list-wrapper ul li a:not(.disabled):hover,
+.it-footer-main .link-list-wrapper ul li a:not(.disabled):focus-visible {
+  text-decoration: underline;
 }
 
 @media (max-width: 991.98px) {
@@ -65,6 +104,15 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
 #zona-utente .dropdown-menu .badge,
 #zona-utente .dropdown-menu .badge span {
   color: var(--it-color-text-inverse);
+}
+
+.it-header-slim-right-zone .btn-primary {
+  --bs-btn-bg: var(--tema-300);
+  --bs-btn-border-color: var(--tema-300);
+  --bs-btn-hover-bg: var(--tema-400);
+  --bs-btn-hover-border-color: var(--tema-400);
+  --bs-btn-active-bg: var(--tema-400);
+  --bs-btn-active-border-color: var(--tema-400);
 }
 
 #menu-utente .rounded-icon {
@@ -117,6 +165,159 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   padding-bottom: var(--it-spacing-m);
 }
 
+/* overlay del componente Hero della homepage customizzato
+  --tema-200 copre il lato del testo e sfuma verso destra
+  su smartphone l'overlay è uniforme */
+.it-hero-wrapper.it-overlay.it-sfumato .img-responsive-wrapper:after {
+  background: linear-gradient(90deg, rgb(14 20 45 / 90%) 0%, rgb(14 20 45 / 70%) 45%, rgb(14 20 45 / 0%) 80%);
+}
+
+@media (max-width: 767.98px) {
+  .it-hero-wrapper.it-overlay.it-sfumato .img-responsive-wrapper:after {
+    background: rgb(14 20 45 / 75%);
+  }
+}
+
+/* foto dello spettacolo nelle card */
+.foto-spettacolo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 6;
+  object-fit: cover;
+}
+
+/* anteprima dell'immagine nel modulo di gestione dello spettacolo */
+.immagine-attuale {
+  display: flex;
+  align-items: center;
+  gap: var(--it-spacing-xs);
+}
+
+.immagine-attuale img {
+  width: 8rem;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--it-radius-smooth);
+}
+
+/* carosello della home >>>> slide a tutta larghezza e controlli sopra l'immagine */
+.carosello-spettacoli .it-carousel-wrapper {
+  position: relative;
+  max-width: none;
+}
+
+.carosello-spettacoli .splide__track {
+  padding-top: 0;
+}
+
+.carosello-spettacoli .it-hero-wrapper {
+  min-height: 480px;
+}
+
+.carosello-spettacoli .img-wrapper>img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carosello-spettacoli .img-wrapper>.locandina {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.carosello-spettacoli .splide__arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  background: var(--tema-200);
+  transform: translateY(-50%);
+}
+
+.carosello-spettacoli .splide__arrow svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: var(--it-color-text-inverse);
+}
+
+.carosello-spettacoli .splide__arrow--prev {
+  left: var(--it-spacing-s);
+  transform: translateY(-50%) scaleX(-1);
+}
+
+.carosello-spettacoli .splide__arrow--next {
+  right: var(--it-spacing-s);
+}
+
+.carosello-spettacoli .splide__arrow:disabled {
+  opacity: 0.4;
+}
+
+.carosello-spettacoli .splide__pagination {
+  position: absolute;
+  bottom: var(--it-spacing-s);
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+.carosello-spettacoli .splide__pagination button {
+  background: var(--it-color-text-inverse);
+  opacity: 0.6;
+}
+
+.carosello-spettacoli .splide__pagination button.is-active {
+  background: var(--it-color-text-inverse);
+  opacity: 1;
+}
+
+/* pulsante pausa */
+.carosello-spettacoli .splide__toggle {
+  position: absolute;
+  right: var(--it-spacing-s);
+  bottom: var(--it-spacing-s);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font-size: var(--it-font-size-1);
+  color: var(--it-color-text-inverse);
+  background: rgb(14 20 45 / 60%);
+  /* --tema-200 al 60% */
+  transition: background-color 0.2s;
+}
+
+.carosello-spettacoli .splide__toggle:hover,
+.carosello-spettacoli .splide__toggle:focus-visible {
+  background: var(--tema-200);
+}
+
+@media (max-width: 767.98px) {
+  .carosello-spettacoli .splide__arrow {
+    display: none;
+    /* su smartphone si scorre con il dito o con i pallini */
+  }
+}
+
+/* Pulsante avvia/ferma carosello */
+.splide__toggle .splide__toggle__pause,
+.splide__toggle.is-active .splide__toggle__play {
+  display: none;
+}
+
+.splide__toggle.is-active .splide__toggle__pause {
+  display: inline-block;
+}
+
 .locandina {
   aspect-ratio: 16 / 6;
   display: grid;
@@ -127,7 +328,7 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   text-transform: uppercase;
 }
 
-/* Una famiglia di colore dei token per genere */
+/* Famiglia di colori per genere */
 :is(.locandina, .evento, .campione).prosa {
   background: linear-gradient(135deg, var(--it-color-blue-20), var(--it-color-blue-40));
 }
@@ -153,14 +354,13 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   vertical-align: middle;
 }
 
-/* carosello home */
-/* frecce dentro il contenitore: con i valori del kit uscirebbero dallo schermo su alcune larghezze */
+/* frecce carosello homepage */
 #carosello-date .splide__arrows {
   left: 0;
   right: 0;
 }
 
-/* le frecce compaiono al passaggio del cursore o con il focus, su touch sono sempre visibili */
+/* compaiono al passaggio del cursore o con il focus, su touch sono sempre visibili */
 @media (hover: hover) {
   #carosello-date .splide__arrows {
     opacity: 0;
@@ -267,7 +467,7 @@ a.evento.passato:hover,
   border-radius: var(--it-radius-smooth);
 }
 
-/* su mobile la griglia diventa un elenco dei soli giorni con spettacoli */
+/* su mobile la griglia diventa un elenco dei giorni con spettacoli */
 @media (max-width: 767.98px) {
 
   .calendario,
@@ -332,7 +532,7 @@ a.evento.passato:hover,
   gap: var(--it-spacing-xxs);
 }
 
-/* Riquadri date e settori */
+/* riquadri date e settori */
 .elenco-repliche .replica {
   width: var(--it-sizing-full);
   text-align: left;
@@ -431,7 +631,7 @@ a.evento.passato:hover,
   align-self: flex-start;
 }
 
-/* nel flex della card il float del kit allineerebbe le stelle a destra */
+/* sovrascrive il float del kit perché allineerebbe le stelline a destra */
 .totale {
   display: flex;
   justify-content: space-between;

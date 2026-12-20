@@ -160,6 +160,17 @@
             </div>
             <div class="form-group col-md-4"><label for="sp-durata" class="active">Durata (minuti)</label><input
                 id="sp-durata" class="form-control" type="number" min="1" max="600"></div>
+            <div class="form-group col-md-4"><label for="sp-immagine" class="active">Immagine</label><input type="file"
+                id="sp-immagine" class="form-control" accept="image/jpeg,image/png,image/webp"
+                aria-describedby="sp-immagine-aiuto">
+              <small id="sp-immagine-aiuto" class="form-text">JPG, PNG o WebP, massimo 5 MB, meglio in formato 16:9.
+                Senza immagine la card mostra la locandina colorata del genere.</small>
+              <div class="immagine-attuale mt-2" id="sp-immagine-attuale" hidden>
+                <img id="sp-anteprima" alt="Immagine attuale dello spettacolo">
+                <button type="button" class="btn btn-outline-danger btn-xs" id="sp-rimuovi-immagine">Rimuovi
+                  immagine</button>
+              </div>
+            </div>
           </div>
           <div class="form-group"><label for="sp-descrizione" class="active">Descrizione</label><textarea
               id="sp-descrizione" class="form-control" rows="3"></textarea></div>
@@ -307,7 +318,7 @@
       <div class="modal-dialog modal-dialog-centered" role="document">
         <form class="modal-content" id="form-avviso">
           <div class="modal-header">
-            <h2 class="modal-title h5" id="titolo-modale-avviso">Segna l'avviso come gestito</h2>
+            <h3 class="modal-title h5" id="titolo-modale-avviso">Segna l'avviso come gestito</h3>
           </div>
           <div class="modal-body">
             <p class="small" id="testo-modale-avviso"></p>

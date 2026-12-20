@@ -15,15 +15,23 @@
 
 <body>
   <main id="principale">
-    <section class="it-hero-wrapper" aria-labelledby="titolo-pagina">
+    <section class="it-hero-wrapper it-overlay it-sfumato" aria-labelledby="titolo-pagina">
+      <!-- immagine del teatro con call to action -->
+      <div class="img-responsive-wrapper">
+        <div class="img-responsive">
+          <div class="img-wrapper"><img src="/img/sala-teatro-garibaldi.jpg" alt="La sala del Teatro"></div>
+        </div>
+      </div>
       <div class="container">
         <div class="row">
           <div class="col-12">
             <div class="it-hero-text-wrapper bg-dark">
               <span class="it-category">Stagione 2026/27</span>
-              <h1 id="titolo-pagina">Il Teatro Garibaldi</h1>
-              <p>Rivivere il teatro storico di Mazara del Vallo</p>
-              <div class="it-btn-container"><a class="btn btn-sm btn-outline-primary" href="spettacoli.html">Scopri gli
+              <h1 id="titolo-pagina">Vivere il Teatro</h1>
+              <p>Vieni ad emozionarti nel teatro storico della citt&agrave; <br>
+                con una nuova stagione tutta da scoprire</p>
+              <div class="it-btn-container"><a class="btn btn-sm btn-outline-primary" href="spettacoli.html">Scopri
+                  tutti gli
                   spettacoli</a></div>
             </div>
           </div>
@@ -31,30 +39,28 @@
       </div>
     </section>
 
+    <!-- Prossimi spettacoli >>>> carosello che scorre ogni 5 secondi. Si ferma all'hover, al focus e con il pulsante di pausa (obbligatorio per l'accessibilità) -->
+    <section class="carosello-spettacoli mt-5" id="prossimi" aria-labelledby="titolo-prossimi" hidden>
+      <div class="container">
+        <h2 class="mb-4" id="titolo-prossimi">Prossimi spettacoli</h2>
+      </div>
+      <div class="it-carousel-wrapper splide" id="carosello-spettacoli" aria-labelledby="titolo-prossimi" data-splide='{"type": "loop", "perPage": 1, "gap": 0, "padding": 0, "arrows": true, "pagination": true,
+          "autoplay": true, "interval": 5000, "pauseOnHover": true, "pauseOnFocus": true,
+          "i18n": {"play": "Avvia lo scorrimento automatico", "pause": "Ferma lo scorrimento automatico"}}'>
+        <div class="splide__track">
+          <ul class="splide__list" id="slide-spettacoli"></ul>
+        </div>
+        <button class="splide__toggle btn btn-xs" type="button">
+          <i class="fa-solid fa-play splide__toggle__play" aria-hidden="true"></i>
+          <i class="fa-solid fa-pause splide__toggle__pause" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
     <div class="container my-5">
       <div id="messaggi"></div>
 
-      <section class="mb-5" id="prossimi" aria-labelledby="titolo-date" hidden>
-        <div class="it-carousel-wrapper it-carousel-landscape-abstract-three-cols-arrow-visible splide"
-          id="carosello-date" aria-labelledby="titolo-date"
-          data-splide='{"rewind":false, "gap":".5rem", "padding":{"left":40,"right":40}, "breakpoints":{"768":{"gap":".5rem"}, "992":{"gap":".5rem"}}}'>
-          <div class="it-header-block">
-            <div class="it-header-block-title">
-              <h2 id="titolo-date">Prossimi spettacoli</h2>
-            </div>
-          </div>
-          <div class="splide__track">
-            <ul class="splide__list it-carousel-all" id="elenco-date"></ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- <section id="sezione-altri" aria-labelledby="titolo-altri" hidden>
-        <h2 class="h3 mb-4" id="titolo-altri">Più avanti in stagione</h2>
-        <div class="row" id="altri"></div>
-      </section> -->
-
-      <p class="text-center mt-4 mb-0"><a class="btn btn-primary" href="spettacoli.html">Tutti gli spettacoli</a>
+      <p class="text-center mt-4 mb-0"><a class="btn btn-primary" href="spettacoli.html">Vedi tutti gli spettacoli</a>
       </p>
     </div>
   </main>

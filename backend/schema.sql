@@ -108,6 +108,7 @@ CREATE TABLE spettacoli (
                    CHECK (genere IN ('prosa', 'lirica', 'danza', 'musica', 'ragazzi')),
     descrizione    TEXT,
     durata_minuti  INTEGER CHECK (durata_minuti > 0),
+    immagine       TEXT,   -- file caricato in frontend/img/spettacoli/ (nome generato dal server); NULL = locandina
     attivo         INTEGER NOT NULL DEFAULT 1 CHECK (attivo IN (0, 1)),
     creato_il      TEXT    NOT NULL
 );

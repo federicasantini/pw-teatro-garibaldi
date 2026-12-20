@@ -30,7 +30,7 @@ CSP = "; ".join([
     "font-src 'self' data:",
     "img-src 'self' data: blob:",
     "connect-src 'self'",
-    "frame-src https://maps.google.com https://www.google.com",  # mappa in il-teatro.html, caricata solo su richiesta
+    "frame-src https://maps.google.com https://www.google.com",  # mappa
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -51,6 +51,7 @@ def create_app(config: dict | None = None) -> Flask:
     app = Flask(__name__, static_folder=None)
     app.config.update(
         DATABASE=os.environ.get("TG_DATABASE", str(BASE_DIR / "data" / "teatro.db")),
+        CARTELLA_IMMAGINI=str(FRONTEND_DIR / "img" / "spettacoli"),  # immagini caricate dalla gestione
         LOG_DIR=os.environ.get("TG_LOG_DIR", str(BASE_DIR / "data" / "log")),
         MAX_CONTENT_LENGTH=64 * 1024,
         SMTP=posta.impostazioni(),
@@ -58,11 +59,12 @@ def create_app(config: dict | None = None) -> Flask:
     if config:
         app.config.update(config)
     Path(app.config["DATABASE"]).parent.mkdir(parents=True, exist_ok=True)
+    db.aggiorna_schema(app.config["DATABASE"])  # database creati prima delle ultime modifiche allo schema
     app.json.ensure_ascii = False
     app.logger.setLevel(logging.INFO)
     configura_log(app.config["LOG_DIR"])  # log di sicurezza in  JSON (data/log/sicurezza.log)
 
-    # API REST: tutte esposte sotto il prefisso /api
+    # API REST esposte sotto il prefisso /api
     for modulo in (utenti, catalogo, prenotazioni, lista_attesa, feedback, dashboard, sicurezza):
         app.register_blueprint(modulo.bp, url_prefix="/api")
 
@@ -75,7 +77,7 @@ def create_app(config: dict | None = None) -> Flask:
         for nome, valore in INTESTAZIONI_SICUREZZA.items():
             risposta.headers.setdefault(nome, valore)
         if request.path.startswith("/api/"):
-            # dati personali e token non devono finire nella cache del browser o dei proxy
+            # dati personali e token non finiscono nella cache del browser o dei proxy
             risposta.headers.setdefault("Cache-Control", "no-store")
         return risposta
 
@@ -96,7 +98,7 @@ def create_app(config: dict | None = None) -> Flask:
 
 
 if __name__ == "__main__":
-    # Il debugger di Werkzeug consente di eseguire codice dal browser: si attiva con TG_DEBUG=1
+    # il debugger di Werkzeug consente di eseguire codice dal browser e si attiva con TG_DEBUG=1
     debug = os.environ.get("TG_DEBUG") == "1"
     host = os.environ.get("TG_HOST", "127.0.0.1")
     create_app().run(debug=debug, host=host, port=int(os.environ.get("TG_PORT", "5000")))

@@ -1,0 +1,22 @@
+// Bootstrap Italia 2.18.3 con il colore primary del Teatro Garibaldi #003153
+// Per ricompilare (serve Node.js)
+//   npm install bootstrap-italia@2.18.3 sass@1.83.4
+//   npx sass --no-source-map --style=compressed --quiet-deps --load-path=node_modules tema.scss ../css/bootstrap-italia.min.css
+//
+// CSS originale con il primary blu del kit è conservato in ../css/bootstrap-italia.originale.min.css
+$primary-h: 205;
+$primary-s: 100;
+$primary-b: 33;
+
+// Header
+$header-slim-bg-color: #0e142d;
+$header-slim-button-color: #0a2241;
+$header-slim-button-hover-color: #003153;
+$header-center-bg-color: #0a2241;
+$navigation-bg-color-desktop: #0a2241;
+
+// Footer
+$footer-top-background: #0a2241;
+$footer-bottom-background: #0e142d;
+
+@import "bootstrap-italia/src/scss/bootstrap-italia";

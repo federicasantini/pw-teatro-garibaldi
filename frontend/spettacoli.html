@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spettacoli · Teatro Garibaldi</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/bootstrap-italia/css/bootstrap-italia.min.css">
+  <link rel="stylesheet" href="vendor/design-tokens-italia/variables.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome-7.3.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <main id="principale" class="container my-5">
+    <nav aria-label="Percorso di navigazione" class="breadcrumb-container">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Home</a><span class="separator">/</span></li>
+        <li class="breadcrumb-item active" aria-current="page">Spettacoli</li>
+      </ol>
+    </nav>
+    <h1>Spettacoli</h1>
+    <p class="lead mb-5">Vedi la programmazione, scegli uno spettacolo e prenota.</p>
+
+    <form id="filtri" role="search" class="row g-4 align-items-center mb-4">
+      <div class="col-lg-5">
+        <div class="form-group mb-0">
+          <div class="input-group">
+            <span class="input-group-text"><svg class="icon icon-sm" aria-hidden="true">
+                <use href="vendor/bootstrap-italia/svg/sprites.svg#it-search"></use>
+              </svg></span>
+            <label for="ricerca">Cerca per titolo, autore o compagnia</label>
+            <input type="search" class="form-control" id="ricerca" autocomplete="off">
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <div class="filtri-genere" id="generi" role="group" aria-label="Filtra per genere"></div>
+      </div>
+    </form>
+    <div id="messaggi"></div>
+
+    <ul class="nav nav-tabs auto mb-4" role="tablist" aria-label="Vista degli spettacoli">
+      <li class="nav-item" role="presentation"><button class="nav-link active" type="button" role="tab" id="tab-elenco"
+          data-bs-toggle="tab" data-bs-target="#elenco" aria-controls="elenco" aria-selected="true">Elenco</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" type="button" role="tab" id="tab-calendario"
+          data-bs-toggle="tab" data-bs-target="#calendario" aria-controls="calendario"
+          aria-selected="false">Calendario</button></li>
+    </ul>
+    <div class="tab-content">
+      <div class="tab-pane show active" id="elenco" role="tabpanel" aria-labelledby="tab-elenco">
+        <section aria-labelledby="in-programma">
+          <h2 class="h3 mb-4" id="in-programma">In programma</h2>
+          <div class="row" id="elenco-programma" aria-live="polite"></div>
+        </section>
+
+        <section class="mt-5" aria-labelledby="passati">
+          <h2 class="h3 mb-4" id="passati">Spettacoli passati</h2>
+          <div class="row" id="elenco-passati" aria-live="polite"></div>
+        </section>
+      </div>
+      <div class="tab-pane" id="calendario" role="tabpanel" aria-labelledby="tab-calendario"></div>
+    </div>
+  </main>
+
+  <script src="vendor/bootstrap-italia/js/bootstrap-italia.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pagine/calendario.js"></script>
+  <script src="js/pagine/spettacoli.js"></script>
+</body>
+
+</html>

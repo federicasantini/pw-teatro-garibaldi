@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifiche</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/bootstrap-italia/css/bootstrap-italia.min.css">
+  <link rel="stylesheet" href="vendor/design-tokens-italia/variables.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome-7.3.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <main id="principale" class="container my-5">
+    <nav aria-label="Percorso di navigazione" class="breadcrumb-container">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Home</a><span class="separator">/</span></li>
+        <li class="breadcrumb-item active" aria-current="page">Notifiche</li>
+      </ol>
+    </nav>
+    <h1>Notifiche</h1>
+    <!-- <p class="lead">Conferme, annullamenti, promemoria e posti liberati per le tue prenotazioni.</p> -->
+    <div id="messaggi"></div>
+
+    <div class="row">
+      <div class="col-lg-9">
+        <div class="text-end mb-3">
+          <button type="button" class="btn btn-outline-primary btn-sm" id="tutte-lette" hidden>Segna tutte come
+            lette</button>
+        </div>
+        <div class="accordion" id="notifiche"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="vendor/bootstrap-italia/js/bootstrap-italia.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pagine/notifiche.js"></script>
+</body>
+
+</html>

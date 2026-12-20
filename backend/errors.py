@@ -27,6 +27,10 @@ def registra_gestori(app):
     def _not_found(_e):
         return jsonify({"errore": "Risorsa non trovata"}), 404
 
+    @app.errorhandler(413)
+    def _troppo_grande(_e):
+        return jsonify({"errore": "Superata la dimensione massima consentita"}), 413
+
     @app.errorhandler(405)
     def _method(_e):
         return jsonify({"errore": "Metodo non consentito"}), 405

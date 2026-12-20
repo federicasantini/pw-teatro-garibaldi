@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biglietteria · Teatro Garibaldi</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/bootstrap-italia/css/bootstrap-italia.min.css">
+  <link rel="stylesheet" href="vendor/design-tokens-italia/variables.css">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="vendor/fontawesome-7.3.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <main id="principale" class="container my-5">
+    <div class="row">
+      <div class="col-lg-8">
+        <nav aria-label="Percorso di navigazione" class="breadcrumb-container">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="index.html">Home</a><span class="separator">/</span></li>
+            <li class="breadcrumb-item active" aria-current="page">Biglietteria</li>
+          </ol>
+        </nav>
+        <h1>Biglietteria</h1>
+
+        <p class="lead">Prenota online in pochi minuti e paga in biglietteria al ritiro dei biglietti.</p>
+
+        <h2 class="h4 mt-5" id="orari">Orari e contatti</h2>
+        <ul>
+          <li><strong>Indirizzo:</strong> Via Carmine, 15 – 91026 Mazara del Vallo (TP)</li>
+          <li><strong>Apertura:</strong> due ore prima dell'inizio dello spettacolo</li>
+          <li><strong>Telefono:</strong> <a href="tel:+390923998033">0923 998033</a></li>
+        </ul>
+
+        <h2 class="h4 mt-5" id="come-prenotare">Come prenotare</h2>
+        <ol>
+          <li>Scegli uno spettacolo dalla pagina <a href="spettacoli.html">Spettacoli</a> e la data</li>
+          <li>Scegli settore e biglietti, anche con tariffe diverse: riceverai un codice per ogni tariffa</li>
+          <li><a href="accedi.html">Accedi</a> oppure prenota senza account, indicando nome, cognome ed email</li>
+          <li>Conserva il codice della prenotazione: puoi trovarlo nella tua area personale <a
+              href="area-personale.html">I
+              miei biglietti</a> o, se non hai un account, alla pagina
+            <a href="prenotazione.html">Prenotazione</a> con il codice e la tua email
+          </li>
+          <li>Ritira e paga i biglietti in biglietteria prima dell'inizio dello spettacolo</li>
+        </ol>
+        <p>Ogni spettatore può prenotare al massimo 6 posti per spettacolo. Una prenotazione si può annullare fino a 24
+          ore prima dell'inizio dello spettacolo.</p>
+
+        <h2 class="h4 mt-5" id="prezzi">Prezzi e riduzioni</h2>
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Prezzi per settore e tariffa">
+          <table class="table">
+            <caption>Prezzi per settore e tariffa</caption>
+            <thead>
+              <tr>
+                <th scope="col">Settore</th>
+                <th scope="col">Intero</th>
+                <th scope="col">Under 26</th>
+                <th scope="col">Over 65</th>
+                <th scope="col">Under 14</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Platea</th>
+                <td>28,00 €</td>
+                <td>19,60 €</td>
+                <td>22,40 €</td>
+                <td>14,00 €</td>
+              </tr>
+              <tr>
+                <th scope="row">Palchi</th>
+                <td>22,00 </td>
+                <td>15,40</td>
+                <td>17,60</td>
+                <td>11,00</td>
+              </tr>
+              <tr>
+                <th scope="row">Loggione</th>
+                <td>15,00</td>
+                <td>10,50</td>
+                <td>12,00</td>
+                <td>7,50</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Per le tariffe ridotte al ritiro deve essere mostrato un documento d'identità.</p>
+        <!-- <div class="callout note">
+          <div class="callout-title"><svg class="icon" aria-hidden="true">
+              <use href="vendor/bootstrap-italia/svg/sprites.svg#it-info-circle"></use>
+            </svg>Prototipo</div>
+          <p>Orari, prezzi e riduzioni sono dati dimostrativi del prototipo, non le tariffe reali del teatro.</p>
+        </div> -->
+
+        <h2 class="h4 mt-5" id="accessibilita-sala">Spettatori con disabilità</h2>
+        <p>Per sapere come raggiungere la sala e quali posti sono disponibili, contatta il Teatro prima di prenotare:
+          <a href="tel:+390923671111">0923 671111</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script src="vendor/bootstrap-italia/js/bootstrap-italia.bundle.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+
+</html>

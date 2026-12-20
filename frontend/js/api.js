@@ -32,14 +32,16 @@ const API = (() => {
     const headers = { Accept: formato === "json" ? "application/json" : "*/*" };
     const token = sessione.token();
     if (token) headers.Authorization = `Bearer ${token}`;
-    if (corpo !== undefined) headers["Content-Type"] = "application/json";
+    // i file li codifica il browser come multipart, il resto viaggia in JSON
+    const multipart = corpo instanceof FormData;
+    if (corpo !== undefined && !multipart) headers["Content-Type"] = "application/json";
 
     let risposta;
     try {
       risposta = await fetch(BASE + percorso, {
         method: metodo,
         headers,
-        body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
+        body: corpo === undefined || multipart ? corpo : JSON.stringify(corpo),
       });
     } catch {
       throw new ErroreApi(0, "Impossibile contattare il server. Verifica la connessione.");
@@ -96,6 +98,12 @@ const API = (() => {
     creaSpettacolo: (dati) => richiesta("POST", "/spettacoli", dati),
     modificaSpettacolo: (id, dati) => richiesta("PUT", `/spettacoli/${id}`, dati),
     eliminaSpettacolo: (id) => richiesta("DELETE", `/spettacoli/${id}`),
+    caricaImmagineSpettacolo: (id, file) => {
+      const dati = new FormData();
+      dati.append("file", file);
+      return richiesta("POST", `/spettacoli/${id}/immagine`, dati);
+    },
+    eliminaImmagineSpettacolo: (id) => richiesta("DELETE", `/spettacoli/${id}/immagine`),
     repliche: (filtri) => richiesta("GET", "/repliche" + qs(filtri)),
     disponibilita: (id) => richiesta("GET", `/repliche/${id}/disponibilita`),
     creaReplica: (dati) => richiesta("POST", "/repliche", dati),

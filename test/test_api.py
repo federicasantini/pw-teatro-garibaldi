@@ -1,7 +1,7 @@
-###############################################################################
-# Test funzionali delle API REST (pytest + client di test Flask)
-# Fixture e funzioni di supporto sono in conftest.py
-###############################################################################
+#############################################################################
+#   Test funzionali delle API REST (pytest + client di test Flask)          #
+#   Fixture e funzioni di supporto sono in conftest.py                      #
+#############################################################################
 
 from datetime import datetime, timedelta
 
@@ -10,7 +10,7 @@ from backend import tempo
 from .conftest import accedi_come, login, nuovo_utente, prima_replica_futura
 
 
-# --------------------------------------------------------------- autenticazione
+# autenticazione
 def test_TC01_registrazione_e_login(client):
     dati = {"nome": "Mario", "cognome": "Verdi", "email": "mario@example.com",
             "password": "Sicura123", "consenso_privacy": True}
@@ -36,7 +36,7 @@ def test_TC03_login_errato_e_logout(client, spettatore):
     assert client.get("/api/auth/me", headers=spettatore).status_code == 401  # token invalidato
 
 
-# --------------------------------------------------------------------- catalogo
+# catalogo
 def test_TC04_cartellone_e_filtri(client):
     tutti = client.get("/api/spettacoli").get_json()
     assert len(tutti) == 12
@@ -54,7 +54,7 @@ def test_TC05_dettaglio_e_disponibilita(client):
     assert client.get("/api/spettacoli/999").status_code == 404
 
 
-# ------------------------------------------------------------------ prenotazioni
+# prenotazioni
 def test_TC06_prenotazione_completa(client, spettatore):
     rep = prima_replica_futura(client)
     disp = client.get(f"/api/repliche/{rep['id']}/disponibilita").get_json()
@@ -80,7 +80,7 @@ def test_TC08_overbooking_impedito(client):
     disp = client.get(f"/api/repliche/{rep['id']}/disponibilita").get_json()
     settore = min(disp["settori"], key=lambda s: s["posti_disponibili"])
     # esaurisce il settore a blocchi di 6 posti, un utente diverso per blocco
-    # (ogni utente può prenotare al massimo 6 posti per replica)
+    # ogni utente può prenotare al massimo 6 posti per replica
     liberi = settore["posti_disponibili"]
     while liberi > 0:
         n = min(6, liberi)
@@ -104,7 +104,7 @@ def test_TC10_annullamento_e_check_in(client, spettatore, orologio):
     rep = prima_replica_futura(client)
     p = client.post("/api/prenotazioni", headers=spettatore,
                     json={"replica_id": rep["id"], "settore_id": 1, "num_posti": 1}).get_json()
-    # check-in da parte dell'operatore, mezz'ora prima dell'inizio
+    # check-in da parte dell'operatore  mezz'ora prima dell'inizio
     orologio(datetime.fromisoformat(rep["data_ora"]) - timedelta(minutes=30))
     operatore = accedi_come(client, "operatore")
     r = client.post("/api/prenotazioni/check-in", headers=operatore, json={"codice": p["codice"].lower()})
@@ -123,9 +123,9 @@ def test_TC11_spettatore_vede_solo_le_proprie_prenotazioni(client, spettatore, o
     assert len(tutte) > len(mie)
 
 
-# --------------------------------------------------------------------- feedback
+# recensioni
 def test_TC12_feedback_solo_dopo_visione(client):
-    # un nuovo utente non ha visto nulla: feedback respinto
+    # un nuovo utente non ha visto nulla >>>> feedback respinto
     r = client.post("/api/auth/registrazione", json={"nome": "N", "cognome": "U", "email": "nuovo@example.com",
                                                       "password": "Sicura123", "consenso_privacy": True})
     h = {"Authorization": f"Bearer {r.get_json()['token']}"}
@@ -141,18 +141,18 @@ def test_TC13_feedback_valido_e_duplicato(client, operatore, orologio):
     rep = prima_replica_futura(client)
     p = client.post("/api/prenotazioni", headers=h, json={"replica_id": rep["id"], "settore_id": 2, "num_posti": 1}).get_json()
     sid = client.get(f"/api/repliche/{rep['id']}/disponibilita").get_json()["spettacolo_id"]
-    # prima di aver visto lo spettacolo il feedback è respinto
+    # prima di aver visto lo spettacolo il feedback viene respinto
     assert client.post("/api/feedback", headers=h, json={"spettacolo_id": sid, "voto": 4}).status_code == 403
     orologio(datetime.fromisoformat(rep["data_ora"]) - timedelta(minutes=10))
     assert client.post("/api/prenotazioni/check-in", headers=accedi_come(client, "operatore"),
                        json={"codice": p["codice"]}).status_code == 200
-    h = login(client, "fb@example.com", "Sicura123")  # la sessione precedente è scaduta: l'orologio è avanzato
+    h = login(client, "fb@example.com", "Sicura123")  # sessione precedente scaduta 
     assert client.post("/api/feedback", headers=h, json={"spettacolo_id": sid, "voto": 4, "commento": "Bello"}).status_code == 201
     assert client.post("/api/feedback", headers=h, json={"spettacolo_id": sid, "voto": 5}).status_code == 409
     assert client.post("/api/feedback", headers=h, json={"spettacolo_id": sid, "voto": 9}).status_code == 422
 
 
-# --------------------------------------------------------------- back-office
+# back-office
 def test_TC14_controllo_accessi_per_ruolo(client, spettatore, operatore, admin):
     assert client.get("/api/dashboard", headers=spettatore).status_code == 403
     assert client.get("/api/dashboard", headers=operatore).status_code == 200
@@ -173,7 +173,7 @@ def test_TC15_gestione_catalogo_e_repliche(client, operatore, spettatore):
     r = client.post("/api/repliche", headers=operatore, json={"spettacolo_id": sid, "data_ora": quando})
     assert r.status_code == 201
     rid = r.get_json()["id"]
-    # stessa sala alla stessa ora: conflitto
+    # conflitto stessa sala alla stessa ora 
     assert client.post("/api/repliche", headers=operatore, json={"spettacolo_id": sid, "data_ora": quando}).status_code == 409
     # replica nel passato non ammessa
     assert client.post("/api/repliche", headers=operatore, json={"spettacolo_id": sid, "data_ora": "2020-01-01T21:00"}).status_code == 422
@@ -191,7 +191,7 @@ def test_TC16_dashboard_kpi_coerenti(client, admin):
     assert k["biglietti_emessi"] == sum(x["biglietti"] for x in d["per_settore"])
     assert abs(k["incasso"] - sum(x["incasso"] for x in d["per_settore"])) < 0.01
     assert 0 < k["tasso_riempimento"] <= 100 and 0 < k["tasso_prevendita"] <= 100
-    # il riempimento si calcola sulle repliche già andate in scena: è più alto della prevendita
+    # il riempimento si calcola sulle repliche già andate in scena 
     assert k["tasso_riempimento"] > k["tasso_prevendita"]
     assert abs(k["incasso"] - k["incasso_realizzato"] - k["incasso_prevendita"]) < 0.01
     assert 1 <= k["voto_medio"] <= 5
@@ -210,3 +210,62 @@ def test_TC18_errori_in_json(client):
     assert r.status_code == 404 and r.is_json
     r = client.post("/api/auth/login", data="non json", content_type="text/plain")
     assert r.status_code == 400 and "errore" in r.get_json()
+
+
+def test_TC59_caricamento_immagine_spettacolo(client, app, operatore, spettatore):
+    # caricamento immagine di uno spettacolo 
+    import io
+    from pathlib import Path
+
+    cartella = Path(app.config["CARTELLA_IMMAGINI"])
+    png = b"\x89PNG\r\n\x1a\n" + b"0" * 100        # verifica la firma iniziale
+    jpg = b"\xff\xd8\xff\xe0" + b"0" * 100
+    sid = client.get("/api/spettacoli").get_json()[0]["id"]
+    url = f"/api/spettacoli/{sid}/immagine"
+
+    def invia(contenuto, nome="foto.png", intestazioni=operatore):
+        return client.post(url, headers=intestazioni, data={"file": (io.BytesIO(contenuto), nome)},
+                           content_type="multipart/form-data")
+
+    assert invia(png, intestazioni=spettatore).status_code == 403
+    r = invia(png, nome="../../app.py")             # il nome scelto da chi carica viene ignorato
+    assert r.status_code == 201
+    primo = r.get_json()["immagine"]
+    assert primo.startswith(f"spettacolo-{sid}-") and primo.endswith(".png") and (cartella / primo).exists()
+    # le API usate dalle card restituiscono l'immagine
+    assert next(s for s in client.get("/api/spettacoli").get_json() if s["id"] == sid)["immagine"] == primo
+    assert all(x["immagine"] == primo for x in client.get("/api/repliche").get_json() if x["spettacolo_id"] == sid)
+
+    # un file di testo con estensione .jpg non è una immagine e viene rifiutato
+    assert invia(b"<script>alert(1)</script>", nome="finta.jpg").status_code == 422
+    # oltre 5 MB la richiesta viene rifiutata
+    assert invia(jpg + b"0" * (5 * 1024 * 1024), nome="grande.jpg").status_code == 413
+
+    # una nuova immagine sostituisce la precedente
+    secondo = invia(jpg, nome="nuova.jpg").get_json()["immagine"]
+    assert secondo.endswith(".jpg") and (cartella / secondo).exists() and not (cartella / primo).exists()
+
+    r = client.delete(url, headers=operatore)
+    assert r.status_code == 200 and r.get_json()["immagine"] is None and not (cartella / secondo).exists()
+    # il campo si imposta con il caricamento
+    client.put(f"/api/spettacoli/{sid}", headers=operatore, json={"immagine": "qualsiasi.jpg"})
+    assert client.get(f"/api/spettacoli/{sid}").get_json()["immagine"] is None
+
+
+def test_TC60_database_esistente_aggiornato(tmp_path):
+    # db creato prima della colonna immagine viene aggiornato all'avvio senza perdere i dati
+    import sqlite3
+
+    from backend.app import create_app
+    from backend.seed import seed
+
+    percorso = tmp_path / "vecchio.db"
+    seed(str(percorso))
+    conn = sqlite3.connect(percorso)
+    conn.execute("ALTER TABLE spettacoli DROP COLUMN immagine")
+    totale = conn.execute("SELECT COUNT(*) FROM spettacoli").fetchone()[0]
+    conn.close()
+
+    app = create_app({"DATABASE": str(percorso), "LOG_DIR": str(tmp_path / "log"), "TESTING": True, "SMTP": None})
+    elenco = app.test_client().get("/api/spettacoli").get_json()
+    assert len(elenco) == totale and all("immagine" in s for s in elenco)

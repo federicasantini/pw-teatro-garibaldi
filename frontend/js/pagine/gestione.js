@@ -141,13 +141,31 @@
     } catch (err) { errore(err); }
   }
 
+  // Anteprima dell'immagine già caricata per lo spettacolo in modifica
+  function mostraImmagineAttuale(s) {
+    $("sp-immagine-attuale").hidden = !s?.immagine;
+    if (s?.immagine) $("sp-anteprima").src = `img/spettacoli/${encodeURIComponent(s.immagine)}`;
+  }
+
   function resetFormSpettacolo() {
     $("form-spettacolo").reset();
+    mostraImmagineAttuale(null);
     $("sp-id").value = "";
     $("titolo-form-sp").textContent = "Nuovo spettacolo";
     $("sp-annulla").hidden = true;
   }
   $("sp-annulla").addEventListener("click", resetFormSpettacolo);
+
+  $("sp-rimuovi-immagine").addEventListener("click", async () => {
+    if (!await UI.conferma("La card dello spettacolo tornerà a mostrare la locandina colorata del genere.",
+      { titolo: "Rimuovere l'immagine?", ok: "Rimuovi", pericolo: true })) return;
+    try {
+      const s = await API.eliminaImmagineSpettacolo($("sp-id").value);
+      mostraImmagineAttuale(s);
+      UI.toast("Immagine rimossa");
+      caricaSpettacoli();
+    } catch (err) { UI.avviso($("esito-sp"), err.message, "errore"); }
+  });
 
   $("tab-spettacoli").addEventListener("click", async (e) => {
     const mod = e.target.closest("[data-modifica]");
@@ -156,6 +174,8 @@
       const s = cacheSpettacoli.find((x) => x.id === Number(mod.dataset.modifica));
       $("sp-id").value = s.id;
       ["titolo", "autore", "compagnia", "genere", "descrizione"].forEach((c) => { $(`sp-${c}`).value = s[c] ?? ""; });
+      $("sp-immagine").value = "";
+      mostraImmagineAttuale(s);
       $("sp-durata").value = s.durata_minuti ?? "";
       $("titolo-form-sp").textContent = `Modifica: ${s.titolo}`;
       $("sp-annulla").hidden = false;
@@ -173,9 +193,21 @@
       titolo: $("sp-titolo").value.trim(), autore: $("sp-autore").value.trim(), compagnia: $("sp-compagnia").value.trim(),
       genere: $("sp-genere").value, descrizione: $("sp-descrizione").value.trim(), durata_minuti: $("sp-durata").value || null,
     };
+    const file = $("sp-immagine").files[0];
     try {
-      if ($("sp-id").value) await API.modificaSpettacolo($("sp-id").value, dati);
-      else await API.creaSpettacolo(dati);
+      // prima si salvano i dati; l'immagine si carica dopo perché serve l'id dello spettacolo
+      const salvato = $("sp-id").value
+        ? await API.modificaSpettacolo($("sp-id").value, dati)
+        : await API.creaSpettacolo(dati);
+      if (file) {
+        try { await API.caricaImmagineSpettacolo(salvato.id, file); }
+        catch (err) {
+          // i dati sono salvati: si segnala solo il problema dell'immagine
+          UI.avviso($("esito-sp"), `Spettacolo salvato, ma l'immagine non è stata caricata: ${err.message}`, "errore");
+          caricaSpettacoli();
+          return;
+        }
+      }
       UI.toast("Spettacolo salvato");
       resetFormSpettacolo();
       UI.avviso($("esito-sp"), "");

@@ -2,11 +2,14 @@
 #                                      API del catalogo e delle repliche                                          #
 ####################################################################################################################
 
-# Gestisce spettacoli, repliche, sale, settori e disponibilità dei posti
+# Gestisce spettacoli, repliche, sala, settori e disponibilità dei posti
 
+import re
+import secrets
 from datetime import datetime, timedelta
+from pathlib import Path
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from .. import tempo
 from ..audit import registra
@@ -21,13 +24,18 @@ bp = Blueprint("catalogo", __name__)
 GENERI = ("prosa", "lirica", "danza", "musica", "ragazzi")
 LIMITI_TESTO = {"titolo": 200, "autore": 200, "compagnia": 200, "descrizione": 4000}
 
+# Immagini degli spettacoli caricate dalla gestione
+IMMAGINE_MAX_BYTE = 5 * 1024 * 1024    # 5 MB per file 
+# nomi dei file generati dal server così quando l'immagine cambia possono essere cancellati solo questi
+NOME_CARICATO = re.compile(r"spettacolo-\d+-[0-9a-f]{8}\.(jpg|png|webp)")
+
 DURATA_PREDEFINITA_MIN = 120   # se lo spettacolo non ha durata si assumono 2 ore
 CAMBIO_SCENA_MIN = 60          # intervallo minimo tra la fine di una replica e l'inizio della successiva
 
-# Transizioni di stato consentite per una replica (vedi docs/diagrammi/stati_replica.png)
+# Transizioni di stato consentite per una replica
 TRANSIZIONI_REPLICA = {
     "programmata": {"annullata", "conclusa"},
-    "annullata": set(),   # stato finale: per recuperare la data si programma una nuova replica
+    "annullata": set(),   # stato finale
     "conclusa": set(),    # stato finale
 }
 
@@ -46,11 +54,9 @@ def _occupazione(replica_ids) -> dict[int, list[dict]]:
     return per_replica
 
 
-# ------------------------------------------------------------------- spettacoli
+# spettacoli
 @bp.get("/spettacoli")
 def elenco_spettacoli():
-    # Spettacoli attivi con prossima replica, ultima replica andata in scena e voto medio
-
     ora = tempo.minuti()
     condizioni, params = [], [ora, ora]
     if request.args.get("tutti") != "1":
@@ -122,7 +128,7 @@ def _valida_spettacolo(dati: dict, parziale: bool = False) -> dict:
 def crea_spettacolo():
     valori = _valida_spettacolo(corpo_json())
     valori["creato_il"] = tempo.istante()
-    colonne = ", ".join(valori)  # i nomi di colonna provengono da un elenco fisso, non dall'utente
+    colonne = ", ".join(valori)  # i nomi di colonna provengono da un elenco fisso
     segnaposto = ", ".join("?" for _ in valori)
     sid = execute(f"INSERT INTO spettacoli ({colonne}) VALUES ({segnaposto})", tuple(valori.values()))
     registra("catalogo.spettacolo_creato", oggetto=f"spettacolo:{sid}", dettagli={"titolo": valori["titolo"]})
@@ -143,10 +149,68 @@ def modifica_spettacolo(sid):
     return jsonify(query_one("SELECT * FROM spettacoli WHERE id = ?", (sid,)))
 
 
+def _formato_immagine(inizio: bytes) -> str | None:
+    # riconosce il formato dai primi byte del file  e non dall'estensione o dal tipo dichiarato dal browser
+    if inizio.startswith(b"\xff\xd8\xff"):
+        return "jpg"
+    if inizio.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "png"
+    if inizio[:4] == b"RIFF" and inizio[8:12] == b"WEBP":
+        return "webp"
+    return None
+
+
+def _rimuovi_immagine(nome: str | None) -> None:
+    # cancella  solo i file generati dal caricamento
+    if nome and NOME_CARICATO.fullmatch(nome):
+        (Path(current_app.config["CARTELLA_IMMAGINI"]) / nome).unlink(missing_ok=True)
+
+
+@bp.post("/spettacoli/<int:sid>/immagine")
+@login_richiesto("operatore")
+def carica_immagine(sid):
+    # il limite generale di 64 KB viene alzato solo per questa richiesta
+    request.max_content_length = IMMAGINE_MAX_BYTE + 64 * 1024
+    spettacolo = query_one("SELECT id, immagine FROM spettacoli WHERE id = ?", (sid,))
+    if not spettacolo:
+        raise ApiError(404, "Spettacolo non trovato")
+    file = request.files.get("file")
+    if not file:
+        raise ApiError(422, "Nessun file ricevuto")
+    dati = file.read(IMMAGINE_MAX_BYTE + 1)
+    if len(dati) > IMMAGINE_MAX_BYTE:
+        raise ApiError(413, "L'immagine supera i 5 MB")
+    formato = _formato_immagine(dati[:12])
+    if not formato:
+        raise ApiError(422, "Formato non supportato: carica un'immagine JPG, PNG o WebP")
+
+    # nome del file deciso dal server per evitare file sovrascritti
+    nome = f"spettacolo-{sid}-{secrets.token_hex(4)}.{formato}"
+    cartella = Path(current_app.config["CARTELLA_IMMAGINI"])
+    cartella.mkdir(parents=True, exist_ok=True)
+    (cartella / nome).write_bytes(dati)
+    modifica("UPDATE spettacoli SET immagine = ? WHERE id = ?", (nome, sid))
+    _rimuovi_immagine(spettacolo["immagine"])  # la vecchia immagine non serve più
+    registra("catalogo.immagine_caricata", oggetto=f"spettacolo:{sid}", dettagli={"file": nome, "byte": len(dati)})
+    return jsonify(query_one("SELECT * FROM spettacoli WHERE id = ?", (sid,))), 201
+
+
+@bp.delete("/spettacoli/<int:sid>/immagine")
+@login_richiesto("operatore")
+def elimina_immagine(sid):
+    spettacolo = query_one("SELECT id, immagine FROM spettacoli WHERE id = ?", (sid,))
+    if not spettacolo:
+        raise ApiError(404, "Spettacolo non trovato")
+    modifica("UPDATE spettacoli SET immagine = NULL WHERE id = ?", (sid,))
+    _rimuovi_immagine(spettacolo["immagine"])
+    registra("catalogo.immagine_rimossa", oggetto=f"spettacolo:{sid}")
+    return jsonify(query_one("SELECT * FROM spettacoli WHERE id = ?", (sid,)))
+
+
 @bp.delete("/spettacoli/<int:sid>")
 @login_richiesto("admin")
 def elimina_spettacolo(sid):
-    # Eliminazione logica: lo spettacolo esce dalla programmazione ma lo storico resta
+    # eliminazione solo logica >>>> lo spettacolo esce dalla programmazione ma resta lo storico 
     if not query_one("SELECT id FROM spettacoli WHERE id = ?", (sid,)):
         raise ApiError(404, "Spettacolo non trovato")
     execute("UPDATE spettacoli SET attivo = 0 WHERE id = ?", (sid,))
@@ -161,7 +225,7 @@ def elenco_repliche():
     a = request.args.get("a", "9999-12-31") + "T23:59"
     righe = query_all(
         """SELECT r.id, r.data_ora, r.stato, r.spettacolo_id, r.sala_id, s.titolo, s.genere,
-                  s.durata_minuti, sa.nome AS sala,
+                  s.durata_minuti, s.immagine, sa.nome AS sala,
                   COALESCE(o.posti_totali, 0) AS posti_totali, COALESCE(o.posti_occupati, 0) AS posti_occupati
            FROM repliche r
            JOIN spettacoli s ON s.id = r.spettacolo_id
@@ -193,8 +257,7 @@ def _fine(inizio: datetime, durata) -> datetime:
 
 
 def _verifica_sala_libera(sala_id: int, inizio: datetime, durata) -> None:
-    #Due repliche nella stessa sala non possono sovrapporsi
-
+    #due repliche nella stessa sala non possono sovrapporsi
     fine = _fine(inizio, durata)
     vicine = query_all(
         """SELECT r.id, r.data_ora, s.titolo, s.durata_minuti FROM repliche r
@@ -215,8 +278,7 @@ def _verifica_sala_libera(sala_id: int, inizio: datetime, durata) -> None:
 @bp.post("/repliche")
 @login_richiesto("operatore")
 def crea_replica():
-    # Programma una replica
-
+    # programma una replica
     dati = corpo_json()
     richiesti(dati, "spettacolo_id", "data_ora")
     sid = intero(dati["spettacolo_id"], "spettacolo_id", 1)
@@ -259,7 +321,6 @@ def crea_replica():
 def aggiorna_stato_replica(rid):
     # Cambio di stato della replica
     # L'annullamento annulla anche le prenotazioni e avvisa gli spettatori
-
     dati = corpo_json()
     stato = dati.get("stato")
     if stato not in TRANSIZIONI_REPLICA:
