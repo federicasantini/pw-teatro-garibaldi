@@ -28,7 +28,7 @@ digraph G {{
   rankdir=TB; nodesep=0.6; ranksep=0.55; fontname="{FONT}"; node [fontname="{FONT}", fontsize=11, shape=box, style="rounded,filled", fillcolor="{AVORIO}", color="{VELLUTO}"];
   edge [fontname="{FONT}", fontsize=9, color="{INCH}"];
   subgraph cluster_client {{ label="Client (browser)"; style="rounded,dashed"; color="{OTTONE}";
-    ui [label="Front-end\\nHTML5 · JavaScript · Bootstrap Italia 2.18\\n(design system Designers Italia)\\nindex, spettacolo, accedi,\\narea-personale, gestione, privacy"];
+    ui [label="Front-end\\nHTML5 · JavaScript · Bootstrap Italia 2.18\\n(design system Designers Italia)\\nindex, il-teatro, spettacoli, spettacolo,\\nprenotazione, biglietteria, accedi, area-personale,\\nnotifiche, account, gestione, privacy, accessibilita"];
     apijs [label="api.js\\nclient REST (fetch)\\n+ token di sessione"];
     ui -> apijs; {{rank=same; ui; apijs}} }}
   subgraph cluster_server {{ label="Server applicativo (Python 3 · Flask)"; style="rounded,dashed"; color="{OTTONE}";
@@ -63,7 +63,7 @@ digraph ER {{
   {tab("sale", ["id PK", "nome UNIQUE", "capienza"])}
   {tab("settori", ["id PK", "sala_id FK", "nome", "posti_totali", "prezzo_cent"])}
   {tab("tariffe", ["id PK", "codice UNIQUE", "nome", "descrizione", "sconto_pct", "richiede_documento", "attiva"])}
-  {tab("spettacoli", ["id PK", "titolo", "autore", "compagnia", "genere", "descrizione", "durata_minuti", "attivo", "creato_il"])}
+  {tab("spettacoli", ["id PK", "titolo", "autore", "compagnia", "genere", "descrizione", "durata_minuti", "immagine", "gratuito", "attivo", "creato_il"])}
   {tab("repliche", ["id PK", "spettacolo_id FK", "sala_id FK", "data_ora", "stato", "promemoria_inviato_il"])}
   {tab("prezzi_replica", ["replica_id PK,FK", "settore_id PK,FK", "prezzo_cent"])}
   {tab("prenotazioni", ["id PK", "codice UNIQUE", "utente_id FK", "replica_id FK", "settore_id FK", "tariffa_id FK", "num_posti", "prezzo_unitario_cent", "importo_cent", "stato", "data_prenotazione", "annullata_il", "check_in_il"])}

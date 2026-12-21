@@ -27,9 +27,9 @@ Il caso di studio è il **Teatro Garibaldi di Mazara del Vallo**, piccolo teatro
 |--------------|-------------------------------------------------|
 | Front-end | HTML5, JavaScript, [Bootstrap Italia](https://italia.github.io/bootstrap-italia/) 2.18 e [Design Tokens Italia](https://github.com/italia/design-tokens-italia) 1.3.3 – design system di Designers Italia |
 | Back-end | Python 3.10+, Flask 3, segno (QR code) |
-| Base dati | SQLite 3 (relazionale, file `data/teatro.db`) |
+| Base dati | SQLite 3 (db relazionale, file `data/teatro.db`) |
 | Comunicazione| API REST, formato JSON, autenticazione Bearer token |
-| Qualità | pytest (66 test funzionali, inclusi test di concorrenza e di sicurezza), ruff, GitHub Actions |
+| Qualità | pytest (test funzionali, inclusi test di concorrenza e di sicurezza), ruff, Wave, axe DevTools |
 
 ## Struttura del repository
 
@@ -50,7 +50,7 @@ teatro-garibaldi/
 │ ├── manutenzione.py # attività periodiche: promemoria, chiusura repliche, pulizia
 │ ├── validation.py # validazione dell'input
 │ ├── errors.py # errori
-│ └── api/ # endpoint REST: utenti, catalogo, prenotazioni, lista_attesa, feedback, dashboard
+│ └── api/ # endpoint REST: utenti, spettacoli, prenotazioni, lista_attesa, feedback, dashboard
 ├── frontend/
 │ ├── index.html # homepage
 │ ├── spettacoli.html # spettacoli in programma e passati, calendario, ricerca e filtri
@@ -62,13 +62,13 @@ teatro-garibaldi/
 │ ├── account.html # dati personali, cambio password, esportazione ed eliminazione utente
 │ ├── gestione.html # back-office: dashboard, check-in, spettacoli, repliche, utenti
 │ ├── privacy.html # informativa sul trattamento dei dati
-│ ├── accessibilita.html # bozza della dichiarazione di accessibilità (modello AgID per le PA)
+│ ├── accessibilita.html # bozza della dichiarazione di accessibilità
 │ ├── vendor/design-tokens-italia/ # variables.css token di Designers Italia
 │ ├── vendor/bootstrap-italia/ # kit Designers Italia (CSS, JS, icone, font)
 │ ├── css/fonts.css # font del kit (Titillium Web, Roboto Mono, Lora)
 │ ├── css/style.css # customizzazioni
 │ └── js/ # api.js, ui.js e pagine/ uno script per pagina
-├── test/ # conftest.py, test_api.py, test_miglioramenti.py, test_sicurezza.py
+├── test/ # conftest.py, test_api.py, test_miglioramenti.py, test_sicurezza.py + screenshot in docs/screenshot/test
 ├── docs/nis2.md # la piattaforma e la direttiva NIS2 (sezione della relazione)
 ├── .github/workflows/ci.yml # lint + test automatici
 ├── docs/diagrammi/ # architettura, ER, casi d'uso, sequenza, stati

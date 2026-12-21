@@ -3,7 +3,7 @@ digraph G {
   rankdir=TB; nodesep=0.6; ranksep=0.55; fontname="DejaVu Sans"; node [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#f7f2e9", color="#6e1423"];
   edge [fontname="DejaVu Sans", fontsize=9, color="#241a17"];
   subgraph cluster_client { label="Client (browser)"; style="rounded,dashed"; color="#b8862b";
-    ui [label="Front-end\nHTML5 · JavaScript · Bootstrap Italia 2.18\n(design system Designers Italia)\nindex, spettacolo, accedi,\narea-personale, gestione, privacy"];
+    ui [label="Front-end\nHTML5 · JavaScript · Bootstrap Italia 2.18\n(design system Designers Italia)\nindex, il-teatro, spettacoli, spettacolo,\nprenotazione, biglietteria, accedi, area-personale,\nnotifiche, account, gestione, privacy, accessibilita"];
     apijs [label="api.js\nclient REST (fetch)\n+ token di sessione"];
     ui -> apijs; {rank=same; ui; apijs} }
   subgraph cluster_server { label="Server applicativo (Python 3 · Flask)"; style="rounded,dashed"; color="#b8862b";
