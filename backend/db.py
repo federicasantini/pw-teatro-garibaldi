@@ -45,11 +45,53 @@ def aggiorna_schema(percorso: str) -> None:
         return
     conn = connetti(percorso)
     try:
+        tabella = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'spettacoli'").fetchone()
+        if tabella is None:
+            return  # db vuoto: le tabelle le crea init_db
         colonne = {r["name"] for r in conn.execute("PRAGMA table_info(spettacoli)")}
-        if colonne and "immagine" not in colonne:
+        vista = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'view' AND name = 'v_occupazione'").fetchone()
+        if ({"immagine", "gratuito"} <= colonne and "'incontri'" in tabella["sql"]
+                and vista is not None and "gratuito" in vista["sql"]):
+            return  # già aggiornato
+        # la vista v_occupazione legge la tabella spettacoli: viene tolta durante le modifiche
+        # e ricreata alla fine con la definizione attuale di schema.sql
+        conn.execute("DROP VIEW IF EXISTS v_occupazione")
+        if "immagine" not in colonne:
             conn.execute("ALTER TABLE spettacoli ADD COLUMN immagine TEXT")
+        _aggiungi_genere_incontri(conn)
+        if "gratuito" not in colonne:  # ingresso gratuito con prenotazione
+            conn.execute("ALTER TABLE spettacoli ADD COLUMN gratuito INTEGER NOT NULL DEFAULT 0 "
+                         "CHECK (gratuito IN (0, 1))")
+        schema = SCHEMA_PATH.read_text(encoding="utf-8")
+        inizio = schema.index("CREATE VIEW v_occupazione")
+        conn.execute(schema[inizio:schema.index(";", inizio)])
     finally:
         conn.close()
+
+
+def _aggiungi_genere_incontri(conn: sqlite3.Connection) -> None:
+    # SQLite non permette di modificare un vincolo CHECK: la tabella spettacoli viene ricreata con il
+    # vincolo aggiornato e gli stessi dati (procedura indicata nella documentazione di SQLite per ALTER TABLE)
+    riga = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'spettacoli'").fetchone()
+    if "'incontri'" in riga["sql"]:
+        return
+    nuova = riga["sql"].replace("'ragazzi')", "'ragazzi', 'incontri')", 1)
+    nuova = nuova.replace("CREATE TABLE spettacoli", "CREATE TABLE spettacoli_nuova", 1)
+    conn.execute("PRAGMA foreign_keys = OFF")  # evita che DROP TABLE cancelli a cascata repliche e feedback
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute(nuova)
+        conn.execute("INSERT INTO spettacoli_nuova SELECT * FROM spettacoli")
+        conn.execute("DROP TABLE spettacoli")
+        conn.execute("ALTER TABLE spettacoli_nuova RENAME TO spettacoli")
+        if conn.execute("PRAGMA foreign_key_check").fetchall():
+            raise sqlite3.IntegrityError("riferimenti non validi dopo l'aggiornamento di spettacoli")
+        conn.execute("COMMIT")
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
 
 
 def query_all(sql: str, params=()) -> list[dict]:

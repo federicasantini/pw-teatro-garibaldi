@@ -137,7 +137,7 @@ def crea_prenotazione():
     # la transazione con lock immediato rende atomiche la verifica della disponibilità
     # e l'inserimento >>>> due richieste concorrenti non possono vendere gli stessi posti
     with transazione():
-        replica = query_one("""SELECT r.*, s.attivo FROM repliche r JOIN spettacoli s ON s.id = r.spettacolo_id
+        replica = query_one("""SELECT r.*, s.attivo, s.gratuito FROM repliche r JOIN spettacoli s ON s.id = r.spettacolo_id
                                WHERE r.id = ?""", (replica_id,))
         if not replica:
             raise ApiError(404, "Replica non trovata")
@@ -147,6 +147,8 @@ def crea_prenotazione():
             raise ApiError(409, "La replica non è prenotabile")
         if replica["data_ora"] <= tempo.minuti():
             raise ApiError(409, "La replica è già iniziata o conclusa")
+        if replica["gratuito"] and any(t["codice"] != "INTERO" for t, _ in biglietti):
+            raise ApiError(422, "L'ingresso è gratuito: le riduzioni non si applicano")
 
         occ = query_one("SELECT * FROM v_occupazione WHERE replica_id = ? AND settore_id = ?",
                         (replica_id, settore_id))
@@ -197,7 +199,10 @@ def crea_prenotazione():
 def _avvisa_conferma(nome: str, prenotazioni: list[dict], ospite: bool) -> None:
     # un solo messaggio anche quando i biglietti sono più di uno
     prima = prenotazioni[0]
-    righe = "\n".join(f"- {p['num_posti']} x {p['tariffa']}: € {p['importo_totale']:.2f}, codice d'ingresso {p['codice']}"
+    totale = sum(p["importo_totale"] for p in prenotazioni)  # 0 per gli eventi a ingresso gratuito
+    righe = "\n".join(f"- {p['num_posti']} x {p['tariffa']}: "
+                      + (f"€ {p['importo_totale']:.2f}" if totale else "ingresso gratuito")
+                      + f", codice d'ingresso {p['codice']}"
                       for p in prenotazioni)
     ridotte = [p["tariffa"] for p in prenotazioni if p["richiede_documento"]]
     nota_doc = (f"\nAll'ingresso porta un documento per aver diritto alla riduzione: {', '.join(ridotte)}"
@@ -208,7 +213,8 @@ def _avvisa_conferma(nome: str, prenotazioni: list[dict], ospite: bool) -> None:
           f"Ciao {nome},\nla tua prenotazione è confermata!\n\n"
           f"Spettacolo: {prima['titolo']}\nData: {data_leggibile(prima['data_ora'])}\n"
           f"Settore: {prima['settore']}\n{righe}\n"
-          f"Totale: € {sum(p['importo_totale'] for p in prenotazioni):.2f} (da pagare in biglietteria){nota_doc}\n\n"
+          + (f"Totale: € {totale:.2f} (da pagare in biglietteria)" if totale else "Ingresso gratuito, posto riservato")
+          + f"{nota_doc}\n\n"
           f"{dove}", codici=[p["codice"] for p in prenotazioni])
 
 

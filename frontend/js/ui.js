@@ -3,7 +3,7 @@
 // #####################################################################
 
 const UI = (() => {
-  const GENERI = { prosa: "Prosa", lirica: "Lirica", danza: "Danza", musica: "Musica", ragazzi: "Ragazzi" };
+  const GENERI = { prosa: "Prosa", lirica: "Lirica", danza: "Danza", musica: "Musica", ragazzi: "Ragazzi", incontri: "Incontri" };
   const SPRITE = "vendor/bootstrap-italia/svg/sprites.svg";
 
   //Icona del kit
@@ -18,6 +18,8 @@ const UI = (() => {
     weekday: "short", day: "numeric", month: "long", year: "numeric", ...opzioni });
   const fmtOra = (iso) => new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
   const fmtEuro = (n) => Number(n || 0).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+  // prezzo da mostrare: per gli eventi a ingresso gratuito "Gratuito" invece di 0,00 €
+  const fmtPrezzo = (n) => (Number(n || 0) === 0 ? "Gratuito" : fmtEuro(n));
   const fmtNum = (n) => Number(n || 0).toLocaleString("it-IT");
   const stelle = (voto) => {
     if (voto == null) return "";
@@ -288,12 +290,13 @@ const UI = (() => {
             ${immagineSpettacolo(s, "foto-spettacolo")}
             <div class="card-body">
               <div class="category-top">
-                <span class="category">${GENERI[s.genere] || ""}</span>
+                <span class="badge rounded-pill genere ${esc(s.genere)}">${GENERI[s.genere] || ""}</span>
                 <span class="data">${s.durata_minuti ? `${s.durata_minuti} min` : ""}</span>
               </div>
               <h3 class="card-title h5">${esc(s.titolo)}</h3>
               <p class="card-text font-sans-serif">${esc(s.autore || "")}${s.compagnia ? " · " + esc(s.compagnia) : ""}</p>
               <p class="card-text font-sans-serif small mb-2">${quando}</p>
+              ${s.gratuito ? `<p class="card-text font-sans-serif small fw-semibold mb-2">${icona("check-circle", "icon icon-xs icon-success me-1")}Ingresso gratuito su prenotazione</p>` : ""}
               <div class="mb-4">${voto}</div>
               <a class="read-more" href="spettacolo.html?id=${s.id}">
                 <span class="text">${prenotabile ? "Prenota" : "Dettagli"}</span>
@@ -350,5 +353,5 @@ const UI = (() => {
   testata();
   piede();
 
-  return { GENERI, icona, esc, fmtData, fmtOra, fmtEuro, fmtNum, stelle, immagineSpettacolo, schedaSpettacolo, avviso, toast, conferma, richiediAccesso, aggiornaNonLette };
+  return { GENERI, icona, esc, fmtData, fmtOra, fmtEuro, fmtPrezzo, fmtNum, stelle, immagineSpettacolo, schedaSpettacolo, avviso, toast, conferma, richiediAccesso, aggiornaNonLette };
 })();

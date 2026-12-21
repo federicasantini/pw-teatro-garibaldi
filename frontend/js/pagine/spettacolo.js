@@ -9,8 +9,10 @@
   const CHIAVE_BOZZA = "tg_bozza_prenotazione";
   let passo = 1, spettacolo = null, replicaScelta = null, settoriCorrenti = [], tariffe = [];
 
-  async function caricaTariffe() {
+  async function caricaTariffe(gratuito = false) {
     tariffe = await API.tariffe();
+    // ingresso gratuito: le riduzioni non servono, resta solo il numero di posti
+    if (gratuito) tariffe = tariffe.filter((t) => t.codice === "INTERO").map((t) => ({ ...t, nome: "Posti" }));
     $("tariffe").innerHTML = tariffe.map((t) => `<div class="riga-tariffa">
         <label for="posti-${t.id}"><strong>${UI.esc(t.nome)}</strong> <span data-prezzo="${t.id}"></span>
           ${t.richiede_documento ? '<span class="small text-secondary d-block">Necessario mostrare un documento all\'ingresso</span>' : ""}</label>
@@ -20,11 +22,13 @@
 
   async function carica() {
     try {
-      if (!tariffe.length) await caricaTariffe();
       const s = spettacolo = await API.spettacolo(id);
+      if (!tariffe.length) await caricaTariffe(Boolean(s.gratuito));
       document.title = `${s.titolo} · Teatro Garibaldi`;
       $("briciola").textContent = s.titolo;
       $("genere").textContent = UI.GENERI[s.genere];
+      $("genere").className = `badge rounded-pill genere ${s.genere} mb-2`;
+      $("gratuito").hidden = !s.gratuito;
       $("titolo").textContent = s.titolo;
       $("sottotitolo").textContent = [s.autore, s.compagnia].filter(Boolean).join(" · ");
       $("descrizione").textContent = s.descrizione || "";
@@ -50,7 +54,7 @@
       const esaurito = r.posti_disponibili === 0 || r.stato === "annullata";
       const nota = r.stato === "annullata" ? '<span class="badge bg-danger">Annullata</span>'
         : esaurito ? '<span class="badge bg-secondary">Esaurito</span>'
-          : `${r.posti_disponibili} posti<br>da ${UI.fmtEuro(r.prezzo_da)}`;
+          : `${r.posti_disponibili} posti<br>${spettacolo.gratuito ? "ingresso gratuito" : `da ${UI.fmtEuro(r.prezzo_da)}`}`;
       // pochi posti o esaurito >>> lista di attesa
       const attesa = r.stato === "programmata" && r.posti_disponibili < 6 ? `<div class="attesa">
           <label for="attesa-${r.id}">${esaurito ? "Esaurito:" : "Pochi posti:"} avvisami quando si libera un posto</label>
@@ -104,7 +108,7 @@
           <label for="settore-${s.settore_id}" class="settore-etichetta">
             <span><strong>${UI.esc(s.settore)}</strong> <span class="text-secondary small">· ${s.posti_disponibili} liberi</span>
               <span class="progress d-flex" aria-hidden="true"><span class="progress-bar bg-primary" style="width:${perc}%"></span></span></span>
-            <strong>${UI.fmtEuro(s.prezzo)}</strong>
+            <strong>${UI.fmtPrezzo(s.prezzo)}</strong>
           </label></div>`;
     }).join("");
     aggiornaTotale();
@@ -137,9 +141,9 @@
     const settore = settoreScelto();
     tariffe.forEach((t) => {
       document.querySelector(`[data-prezzo="${t.id}"]`).textContent =
-        settore ? UI.fmtEuro(prezzoScontatoCent(settore.prezzo, t.sconto_pct) / 100) : "";
+        settore && !spettacolo?.gratuito ? UI.fmtEuro(prezzoScontatoCent(settore.prezzo, t.sconto_pct) / 100) : "";
     });
-    $("totale").textContent = UI.fmtEuro(settore ? totaleCent() / 100 : 0);
+    $("totale").textContent = spettacolo?.gratuito ? "Gratuito" : UI.fmtEuro(settore ? totaleCent() / 100 : 0);
   }
   for (const campo of ["settori", "tariffe"]) {
     $(campo).addEventListener("change", () => { UI.avviso($("esito"), ""); aggiornaTotale(); });
@@ -158,12 +162,12 @@
   function mostraRiepilogo() {
     const settore = settoreScelto();
     const righe = bigliettiScelti().map((b) => `<li><span>${b.posti} × ${UI.esc(b.tariffa.nome)}</span>
-        <span>${UI.fmtEuro(prezzoScontatoCent(settore.prezzo, b.tariffa.sconto_pct) * b.posti / 100)}</span></li>`).join("");
+        <span>${UI.fmtPrezzo(prezzoScontatoCent(settore.prezzo, b.tariffa.sconto_pct) * b.posti / 100)}</span></li>`).join("");
     const ridotte = bigliettiScelti().filter((b) => b.tariffa.richiede_documento).map((b) => UI.esc(b.tariffa.nome));
     $("riepilogo").innerHTML = `<p class="mb-1"><strong>${UI.esc(spettacolo.titolo)}</strong></p>
       <p class="mb-3">${UI.esc($("data-scelta").textContent)}<br>${UI.esc(settore.settore)}</p>
       <ul class="righe-riepilogo">${righe}</ul>
-      <div class="totale"><span>Totale</span><span>${UI.fmtEuro(totaleCent() / 100)}</span></div>
+      <div class="totale"><span>Totale</span><span>${UI.fmtPrezzo(totaleCent() / 100)}</span></div>
       ${ridotte.length ? `<p class="small mb-0">${UI.icona("info-circle", "icon icon-xs me-1")}All'ingresso è necessario esibire un documento per: ${ridotte.join(", ")}</p>` : ""}`;
   }
 
@@ -215,8 +219,8 @@
         <h3 class="h5 alert-heading">Prenotazione confermata!</h3>
         <p class="mb-2">${uno ? "Codice d'ingresso:" : "Un codice d'ingresso per ogni tariffa:"}</p>
         <ul class="list-unstyled mb-2">${r.prenotazioni.map((p) => `<li class="mb-1"><strong class="codice-esito">${UI.esc(p.codice)}</strong><br>
-          ${p.num_posti} ${p.num_posti > 1 ? "posti" : "posto"} in ${UI.esc(p.settore)} · ${UI.esc(p.tariffa)} · ${UI.fmtEuro(p.importo_totale)}</li>`).join("")}</ul>
-        ${uno ? "" : `<p class="mb-2">Totale: <strong>${UI.fmtEuro(r.importo_totale)}</strong></p>`}
+          ${p.num_posti} ${p.num_posti > 1 ? "posti" : "posto"} in ${UI.esc(p.settore)} · ${UI.esc(p.tariffa)} · ${UI.fmtPrezzo(p.importo_totale)}</li>`).join("")}</ul>
+        ${uno ? "" : `<p class="mb-2">Totale: <strong>${UI.fmtPrezzo(r.importo_totale)}</strong></p>`}
         ${r.inviata_a ? `<p class="mb-2">Biglietti inviati a <strong>${UI.esc(r.inviata_a)}</strong>.</p>` : ""}
         ${API.sessione.utente() ? '<a href="area-personale.html">Vai ai miei biglietti (con QR code)</a>'
           : '<p class="mb-2">Conserva il codice: con la tua email ti serve per rivedere il QR code o annullare.</p><a href="prenotazione.html">Apri la prenotazione</a>'}</div>`;

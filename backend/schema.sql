@@ -105,10 +105,11 @@ CREATE TABLE spettacoli (
     autore         TEXT,
     compagnia      TEXT,
     genere         TEXT    NOT NULL
-                   CHECK (genere IN ('prosa', 'lirica', 'danza', 'musica', 'ragazzi')),
+                   CHECK (genere IN ('prosa', 'lirica', 'danza', 'musica', 'ragazzi', 'incontri')),  -- incontri: festival, forum, presentazioni
     descrizione    TEXT,
     durata_minuti  INTEGER CHECK (durata_minuti > 0),
     immagine       TEXT,   -- file caricato in frontend/img/spettacoli/ (nome generato dal server); NULL = locandina
+    gratuito       INTEGER NOT NULL DEFAULT 0 CHECK (gratuito IN (0, 1)),  -- 1 = ingresso gratuito con prenotazione
     attivo         INTEGER NOT NULL DEFAULT 1 CHECK (attivo IN (0, 1)),
     creato_il      TEXT    NOT NULL
 );
@@ -257,10 +258,12 @@ SELECT r.id                                    AS replica_id,
        s.id                                    AS settore_id,
        s.nome                                  AS settore,
        s.posti_totali                          AS posti_totali,
-       COALESCE(pr.prezzo_cent, s.prezzo_cent) AS prezzo_cent,
+       CASE WHEN sp.gratuito = 1 THEN 0
+            ELSE COALESCE(pr.prezzo_cent, s.prezzo_cent) END AS prezzo_cent,  -- evento gratuito: 0 in ogni settore
        COALESCE((SELECT SUM(p.num_posti) FROM prenotazioni p
                   WHERE p.replica_id = r.id AND p.settore_id = s.id
                     AND p.stato <> 'annullata'), 0) AS posti_occupati
 FROM repliche r
+JOIN spettacoli sp         ON sp.id = r.spettacolo_id
 JOIN settori s             ON s.sala_id = r.sala_id
 LEFT JOIN prezzi_replica pr ON pr.replica_id = r.id AND pr.settore_id = s.id;

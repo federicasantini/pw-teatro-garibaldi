@@ -39,7 +39,7 @@ def test_TC03_login_errato_e_logout(client, spettatore):
 # catalogo
 def test_TC04_cartellone_e_filtri(client):
     tutti = client.get("/api/spettacoli").get_json()
-    assert len(tutti) == 12
+    assert len(tutti) == 14
     lirica = client.get("/api/spettacoli?genere=lirica").get_json()
     assert [s["titolo"] for s in lirica] == ["Il barbiere di Siviglia", "La traviata"]
     assert client.get("/api/spettacoli?q=Goldoni").get_json()[0]["titolo"] == "La locandiera"
@@ -269,3 +269,64 @@ def test_TC60_database_esistente_aggiornato(tmp_path):
     app = create_app({"DATABASE": str(percorso), "LOG_DIR": str(tmp_path / "log"), "TESTING": True, "SMTP": None})
     elenco = app.test_client().get("/api/spettacoli").get_json()
     assert len(elenco) == totale and all("immagine" in s for s in elenco)
+
+
+def test_TC61_categoria_incontri(client, operatore, tmp_path):
+    # nuova categoria per festival, forum e presentazioni
+    incontri = client.get("/api/spettacoli?genere=incontri").get_json()
+    assert incontri and all(s["genere"] == "incontri" for s in incontri)
+    r = client.post("/api/spettacoli", headers=operatore, json={"titolo": "Presentazione del libro", "genere": "incontri"})
+    assert r.status_code == 201
+
+    # un db creato con il vecchio vincolo CHECK viene aggiornato senza perdere repliche e prenotazioni
+    import sqlite3
+
+    from backend.app import create_app
+    from backend.seed import seed
+
+    percorso = tmp_path / "vecchio.db"
+    seed(str(percorso))
+    conn = sqlite3.connect(percorso)
+    conn.execute("UPDATE spettacoli SET genere = 'prosa' WHERE genere = 'incontri'")
+    conn.execute("PRAGMA writable_schema = ON")
+    conn.execute("UPDATE sqlite_master SET sql = replace(sql, ', ''incontri'')', ')') WHERE name = 'spettacoli'")
+    conn.execute("PRAGMA writable_schema = OFF")
+    conn.commit()
+    conn.close()
+    conn = sqlite3.connect(percorso)
+    prima = [conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("spettacoli", "repliche", "prenotazioni")]
+    assert "'incontri'" not in conn.execute("SELECT sql FROM sqlite_master WHERE name = 'spettacoli'").fetchone()[0]
+    conn.close()
+
+    create_app({"DATABASE": str(percorso), "LOG_DIR": str(tmp_path / "log"), "TESTING": True, "SMTP": None})
+    conn = sqlite3.connect(percorso)
+    dopo = [conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("spettacoli", "repliche", "prenotazioni")]
+    conn.execute("INSERT INTO spettacoli (titolo, genere, creato_il) VALUES ('Forum', 'incontri', '2026-12-21T00:00:00')")  # ora il vincolo lo accetta
+    conn.close()
+    assert dopo == prima
+
+
+def test_TC62_ingresso_gratuito_con_prenotazione(client, operatore, spettatore):
+    # un evento gratuito si prenota come gli altri: i posti restano contati ma il prezzo è 0
+    assert client.post("/api/spettacoli", headers=operatore,
+                       json={"titolo": "X", "genere": "musica", "gratuito": "sì"}).status_code == 422
+    sid = client.post("/api/spettacoli", headers=operatore,
+                      json={"titolo": "Concerto in piazza", "genere": "musica", "gratuito": True}).get_json()["id"]
+    rid = client.post("/api/repliche", headers=operatore,
+                      json={"spettacolo_id": sid, "data_ora": "2099-06-01T21:00"}).get_json()["id"]
+    disp = client.get(f"/api/repliche/{rid}/disponibilita").get_json()
+    assert disp["gratuito"] == 1 and all(s["prezzo"] == 0 for s in disp["settori"])
+    settore = disp["settori"][0]["settore_id"]
+
+    ridotta = next(t for t in client.get("/api/tariffe").get_json() if t["codice"] != "INTERO")
+    r = client.post("/api/prenotazioni", headers=spettatore,
+                    json={"replica_id": rid, "settore_id": settore, "tariffa_id": ridotta["id"], "num_posti": 1})
+    assert r.status_code == 422  # niente riduzioni su un ingresso gratuito
+
+    r = client.post("/api/prenotazioni", headers=spettatore, json={"replica_id": rid, "settore_id": settore, "num_posti": 2})
+    assert r.status_code == 201 and r.get_json()["importo_totale"] == 0
+    dopo = client.get(f"/api/repliche/{rid}/disponibilita").get_json()
+    assert dopo["settori"][0]["posti_disponibili"] == disp["settori"][0]["posti_disponibili"] - 2
+
+    # gli incontri di esempio sono gratuiti
+    assert all(s["gratuito"] == 1 for s in client.get("/api/spettacoli?genere=incontri").get_json())

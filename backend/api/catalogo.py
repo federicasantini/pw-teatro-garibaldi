@@ -21,7 +21,7 @@ from ..validation import corpo_json, data_ora, importo_cent, intero, richiesti, 
 
 bp = Blueprint("catalogo", __name__)
 
-GENERI = ("prosa", "lirica", "danza", "musica", "ragazzi")
+GENERI = ("prosa", "lirica", "danza", "musica", "ragazzi", "incontri")
 LIMITI_TESTO = {"titolo": 200, "autore": 200, "compagnia": 200, "descrizione": 4000}
 
 # Immagini degli spettacoli caricate dalla gestione
@@ -120,6 +120,10 @@ def _valida_spettacolo(dati: dict, parziale: bool = False) -> dict:
                                    else intero(dati["durata_minuti"], "durata_minuti", 1, 600))
     if "attivo" in dati:
         valori["attivo"] = 1 if dati["attivo"] else 0
+    if "gratuito" in dati:
+        if not isinstance(dati["gratuito"], bool):
+            raise ApiError(422, "Il campo 'gratuito' deve essere true o false")
+        valori["gratuito"] = int(dati["gratuito"])
     return valori
 
 
@@ -224,7 +228,7 @@ def elenco_repliche():
     da = request.args.get("da", "0000-01-01")
     a = request.args.get("a", "9999-12-31") + "T23:59"
     righe = query_all(
-        """SELECT r.id, r.data_ora, r.stato, r.spettacolo_id, r.sala_id, s.titolo, s.genere,
+        """SELECT r.id, r.data_ora, r.stato, r.spettacolo_id, r.sala_id, s.titolo, s.genere, s.gratuito,
                   s.durata_minuti, s.immagine, sa.nome AS sala,
                   COALESCE(o.posti_totali, 0) AS posti_totali, COALESCE(o.posti_occupati, 0) AS posti_occupati
            FROM repliche r
@@ -242,7 +246,7 @@ def elenco_repliche():
 @bp.get("/repliche/<int:rid>/disponibilita")
 def disponibilita(rid):
     replica = query_one(
-        """SELECT r.*, s.titolo FROM repliche r JOIN spettacoli s ON s.id = r.spettacolo_id
+        """SELECT r.*, s.titolo, s.gratuito FROM repliche r JOIN spettacoli s ON s.id = r.spettacolo_id
            WHERE r.id = ?""",
         (rid,),
     )

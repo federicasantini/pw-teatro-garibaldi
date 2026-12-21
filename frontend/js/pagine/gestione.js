@@ -177,6 +177,7 @@
       $("sp-immagine").value = "";
       mostraImmagineAttuale(s);
       $("sp-durata").value = s.durata_minuti ?? "";
+      $("sp-gratuito").checked = Boolean(s.gratuito);
       $("titolo-form-sp").textContent = `Modifica: ${s.titolo}`;
       $("sp-annulla").hidden = false;
       $("form-spettacolo").scrollIntoView({ behavior: "smooth" });
@@ -192,6 +193,7 @@
     const dati = {
       titolo: $("sp-titolo").value.trim(), autore: $("sp-autore").value.trim(), compagnia: $("sp-compagnia").value.trim(),
       genere: $("sp-genere").value, descrizione: $("sp-descrizione").value.trim(), durata_minuti: $("sp-durata").value || null,
+      gratuito: $("sp-gratuito").checked,
     };
     const file = $("sp-immagine").files[0];
     try {

@@ -160,7 +160,12 @@
               </div>
             </div>
             <div class="form-group col-md-4"><label for="sp-durata" class="active">Durata (minuti)</label><input
-                id="sp-durata" class="form-control" type="number" min="1" max="600"></div>
+                id="sp-durata" class="form-control" type="number" min="1" max="600">
+              <div class="form-check mt-3">
+                <input id="sp-gratuito" type="checkbox" aria-describedby="sp-gratuito-aiuto">
+                <label for="sp-gratuito">Ingresso gratuito</label>
+                <small id="sp-gratuito-aiuto" class="form-text d-block">Il posto si prenota comunque: prezzo 0 € in tutti i settori, senza riduzioni.</small>
+              </div></div>
             <div class="form-group col-md-4"><label for="sp-immagine" class="active">Immagine</label><input type="file"
                 id="sp-immagine" class="form-control" accept="image/jpeg,image/png,image/webp"
                 aria-describedby="sp-immagine-aiuto">

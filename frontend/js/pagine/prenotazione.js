@@ -14,7 +14,7 @@
           <span class="badge bg-${COLORE_STATO[p.stato]}">${p.stato}</span>
           <h2 class="card-title h5 mt-2 mb-1">${UI.esc(p.titolo)}</h2>
           <p class="mb-1">${UI.icona("calendar", "icon icon-xs me-1")}${UI.fmtData(p.data_ora)} · ore ${UI.fmtOra(p.data_ora)}</p>
-          <p class="text-secondary mb-1">${p.num_posti} ${p.num_posti > 1 ? "posti" : "posto"} in ${UI.esc(p.settore)} · ${UI.esc(p.tariffa)} · ${UI.fmtEuro(p.importo_totale)}</p>
+          <p class="text-secondary mb-1">${p.num_posti} ${p.num_posti > 1 ? "posti" : "posto"} in ${UI.esc(p.settore)} · ${UI.esc(p.tariffa)} · ${UI.fmtPrezzo(p.importo_totale)}</p>
         </div>
         <div class="azioni mt-3 mt-sm-0">
           ${attiva ? `<img class="qr" src="${UI.esc(p.qr)}" alt="QR code del biglietto ${UI.esc(p.codice)}" width="132" height="132">` : ""}

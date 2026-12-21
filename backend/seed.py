@@ -78,12 +78,18 @@ SPETTACOLI = [
      "La storia di Carmen e Don José raccontata dalla danza, sulle musiche dell'opera di Bizet.", 85),
     ("L'avaro", "Molière", "Compagnia Stabile del Garibaldi", "prosa",
      "Arpagone ama il denaro più dei propri figli: quando la sua cassetta sparisce, la casa va sottosopra.", 115),
+    ("Marenostrum - Festival del giornalismo e della fotografia", "AA.VV.", "Festival Marenostrum", "incontri",
+     "Incontri, presentazioni di libri e dibattiti sull'attualità del Mediterraneo, con giornalisti, "
+     "fotografi e studenti.", 90),
+    ("Mazara il Vallo del Mediterraneo", "AA.VV.", "Forum Mediterraneo 2035", "incontri",
+     "Forum con lectio, panel e tavole rotonde sul futuro del Mediterraneo e della città.", 120),
 ]
 
 # Programmazione di ogni spettacolo: (primo giorno rispetto a oggi, giorni tra una replica e l'altra, numero di repliche)
 PROGRAMMAZIONE = [
     (-40, 2, 4), (-24, 2, 4), (-8, 2, 4), (8, 2, 4), (24, 2, 4), (40, 2, 4),
     (4, 7, 3), (9, 7, 2), (13, 7, 2), (19, 7, 2), (22, 7, 2), (35, 7, 3),
+    (-15, 1, 2), (16, 1, 3),
 ]
 
 COMMENTI = {
@@ -142,6 +148,8 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
         tariffe[codice] = (cur.lastrowid, sconto)
 
     def scegli_tariffa(genere):
+        if genere == "incontri":  # ingresso gratuito: nessuna riduzione
+            return "INTERO"
         if genere == "ragazzi":
             return rnd.choices(["INTERO", "RAGAZZI"], weights=[45, 55])[0]
         return rnd.choices(["INTERO", "UNDER26", "OVER65"], weights=[68, 14, 18])[0]
@@ -160,8 +168,10 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
     repliche = []  # (id, spettacolo_id, data, stato, genere)
     listino = {}   # prezzi specifici per replica
     for idx, (titolo, autore, comp, genere, descr, durata) in enumerate(SPETTACOLI):
-        cur.execute("INSERT INTO spettacoli (titolo, autore, compagnia, genere, descrizione, durata_minuti, creato_il) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)", (titolo, autore, comp, genere, descr, durata, ts(oggi - timedelta(days=90))))
+        gratuito = 1 if genere == "incontri" else 0  # negli esempi gli incontri sono a ingresso gratuito con prenotazione
+        cur.execute("INSERT INTO spettacoli (titolo, autore, compagnia, genere, descrizione, durata_minuti, gratuito, creato_il) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                    (titolo, autore, comp, genere, descr, durata, gratuito, ts(oggi - timedelta(days=90))))
         sid = cur.lastrowid
         inizio, passo, num_repliche = PROGRAMMAZIONE[idx]
         for k in range(num_repliche):
@@ -169,7 +179,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
             while giorno in giorni_occupati:
                 giorno += 1
             giorni_occupati.add(giorno)
-            ora = 16 if genere == "ragazzi" else 21
+            ora = 16 if genere == "ragazzi" else 18 if genere == "incontri" else 21
             quando = (oggi + timedelta(days=giorno)).replace(hour=ora, minute=0)
             stato = "conclusa" if quando < oggi else "programmata"
             cur.execute("INSERT INTO repliche (spettacolo_id, sala_id, data_ora, stato) VALUES (?, ?, ?, ?)",
@@ -204,7 +214,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
         giorni_mancanti = (quando - oggi).days
         riempimento = 0.85 if giorni_mancanti < 0 else max(0.15, 0.7 - giorni_mancanti * 0.01)
         for sett_id, posti, prezzo_base in settori:
-            prezzo = listino.get((rid, sett_id), prezzo_base)
+            prezzo = 0 if genere == "incontri" else listino.get((rid, sett_id), prezzo_base)
             obiettivo = int(posti * riempimento * rnd.uniform(0.8, 1.05))
             venduti = 0
             while venduti < obiettivo:

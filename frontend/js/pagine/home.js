@@ -18,7 +18,7 @@
           <div class="container">
             <div class="row"><div class="col-12">
               <div class="it-hero-text-wrapper bg-dark">
-                <span class="it-category">${UI.GENERI[s.genere] || ""} ·
+                <span class="it-category"><span class="badge rounded-pill genere ${UI.esc(s.genere)} me-2">${UI.GENERI[s.genere] || ""}</span>
                   <time datetime="${s.prossima_replica}">${UI.fmtData(s.prossima_replica, { year: undefined })}, ore ${UI.fmtOra(s.prossima_replica)}</time></span>
                 <h3 class="h1">${UI.esc(s.titolo)}</h3>
                 <p class="d-none d-lg-block">${UI.esc([s.autore, s.compagnia].filter(Boolean).join(" · "))}${liberi === null ? ""
