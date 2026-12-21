@@ -92,12 +92,24 @@ PROGRAMMAZIONE = [
     (-15, 1, 2), (16, 1, 3),
 ]
 
+# recensioni: ogni testo è un inizio + un dettaglio, così si ottengono molte frasi diverse per ogni voto
 COMMENTI = {
-    5: ["Spettacolo meraviglioso, attori bravissimi.", "Emozionante dall'inizio alla fine.",
-        "Allestimento curato e musiche splendide."],
-    4: ["Molto bello, qualche lungaggine nel secondo atto.", "Ottima regia, acustica da migliorare."],
-    3: ["Discreto, mi aspettavo di più.", "Interpretazioni buone, scenografia essenziale."],
-    2: ["Poco coinvolgente.", "Visibilità limitata dal loggione."],
+    5: (["Spettacolo meraviglioso", "Serata indimenticabile", "Bellissimo", "Da non perdere",
+         "Emozionante dall'inizio alla fine", "Un piccolo gioiello"],
+        ["attori bravissimi", "allestimento curato in ogni dettaglio", "musiche splendide",
+         "la sala del Garibaldi lo rende ancora più intimo", "regia elegante e ritmo perfetto",
+         "applausi meritatissimi", "tornerò di sicuro"]),
+    4: (["Molto bello", "Spettacolo riuscito", "Bella serata", "Ottima regia",
+         "Interpretazioni convincenti", "Consigliato"],
+        ["qualche lungaggine nel secondo atto", "acustica da migliorare nei palchi",
+         "peccato per l'inizio in ritardo", "il primo tempo un po' lento",
+         "scenografia forse troppo essenziale", "dal loggione si vede meno bene", "poltrone un po' strette"]),
+    3: (["Discreto", "Nel complesso sufficiente", "Così così", "Interpretazioni buone"],
+        ["mi aspettavo di più", "ritmo altalenante", "scenografia essenziale", "finale un po' frettoloso",
+         "qualche attore poco convincente", "troppo lungo per il tema"]),
+    2: (["Poco coinvolgente", "Non mi ha convinto", "Deludente"],
+        ["visibilità limitata dal loggione", "recitazione sottotono", "si sentiva poco dalle ultime file",
+         "trama difficile da seguire"]),
 }
 
 
@@ -132,11 +144,12 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
     demo_id = cur.lastrowid
     hash_comune = generate_password_hash("Password2026!")  # password unica per gli utenti fittizi
     spettatori = []
-    for i in range(NUM_SPETTATORI_FITTIZI):
-        n, c = rnd.choice(NOMI), rnd.choice(COGNOMI)
+    # coppie nome-cognome estratte senza ripetizioni >>>> nessun omonimo tra gli utenti fittizi
+    coppie = rnd.sample([(n, c) for n in NOMI for c in COGNOMI], NUM_SPETTATORI_FITTIZI)
+    for n, c in coppie:
         cur.execute("INSERT INTO utenti (nome, cognome, email, password_hash, ruolo, consenso_privacy, data_registrazione) "
                     "VALUES (?, ?, ?, ?, 'spettatore', 1, ?)",
-                    (n, c, f"{n}.{c}{i}@example.com".lower(), hash_comune,
+                    (n, c, f"{n}.{c}@example.com".lower(), hash_comune,
                      ts(oggi - timedelta(days=rnd.randint(1, 90), minutes=rnd.randint(0, 1440)))))
         spettatori.append(cur.lastrowid)
 
@@ -253,7 +266,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                   st, data_pren, quando)
     pid_recensito = passate[0][1]
     cur.execute("INSERT INTO feedback (utente_id, spettacolo_id, voto, commento, data) VALUES (?, ?, 5, ?, ?)",
-                (demo_id, pid_recensito, "Mirandolina straordinaria, regia elegante.",
+                (demo_id, pid_recensito, "Mirandolina straordinaria, regia elegante",
                  ts(passate[0][2] + timedelta(days=1))))
     cur.execute("INSERT INTO notifiche (utente_id, destinatario, oggetto, corpo, creata_il) VALUES (?, ?, ?, ?, ?)",
                 (demo_id, SPETTATORE_DEMO[2], "Benvenuto al Teatro Garibaldi",
@@ -261,13 +274,16 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                  "personale trovi biglietti, QR code e messaggi.", ts(oggi - timedelta(days=60))))
 
     # feedback per una parte degli spettacoli visti
+    # le frasi di ogni voto vengono mescolate e usate una sola volta >>>> nessuna recensione ripetuta
+    frasi = {v: rnd.sample([f"{a}, {d}" for a in inizi for d in dettagli], len(inizi) * len(dettagli))
+             for v, (inizi, dettagli) in COMMENTI.items()}
     recensiti = set()
     for uid, sid, quando in sorted(visti, key=lambda v: (v[0], v[1], v[2])):
         if (uid, sid) in recensiti or rnd.random() > 0.35:
             continue
         recensiti.add((uid, sid))
         voto = rnd.choices([5, 4, 3, 2], weights=[45, 35, 15, 5])[0]
-        commento = rnd.choice(COMMENTI[voto]) if rnd.random() < 0.7 else None
+        commento = frasi[voto].pop() if frasi[voto] and rnd.random() < 0.7 else None
         cur.execute("INSERT INTO feedback (utente_id, spettacolo_id, voto, commento, data) VALUES (?, ?, ?, ?, ?)",
                     (uid, sid, voto, commento, ts(quando + timedelta(days=1, hours=rnd.randint(-12, 12)))))
 
