@@ -11,6 +11,7 @@
 # prototipo mostra sempre una stagione "in corso" con repliche passate e future
 
 import random
+import re
 import sqlite3
 import sys
 from datetime import datetime, timedelta
@@ -22,6 +23,7 @@ from . import tempo
 from .db import SCHEMA_PATH
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+CARTELLA_IMMAGINI = BASE_DIR / "frontend" / "img" / "spettacoli"
 
 UTENTI_STAFF = [
     ("Giulia", "Ferri", "admin@teatrogaribaldi.it", "Admin2026!", "admin"),
@@ -120,7 +122,16 @@ def database_popolato(db_path: str) -> bool:
         return conn.execute("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'").fetchone()[0] > 0
 
 
-def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrascrivi: bool = False) -> None:
+def immagine_caricata(cartella: Path, sid: int) -> str | None:
+    # le immagini caricate dalla gestione restano nella cartella anche dopo il reset del database:
+    # si ricollega allo spettacolo il file più recente con il suo id (nome generato dal server)
+    validi = [f for f in cartella.glob(f"spettacolo-{sid}-*")
+              if re.fullmatch(rf"spettacolo-{sid}-[0-9a-f]{{8}}\.(jpg|png|webp)", f.name)]
+    return max(validi, key=lambda f: f.stat().st_mtime).name if validi else None
+
+
+def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrascrivi: bool = False,
+         cartella_immagini: Path = CARTELLA_IMMAGINI) -> None:
     if database_popolato(db_path) and not sovrascrivi:
         raise FileExistsError(f"Il database {db_path} esiste già: usare --reset per ricrearlo (i dati andranno persi)")
     rnd = random.Random(rng_seed)
@@ -186,6 +197,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                     "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                     (titolo, autore, comp, genere, descr, durata, gratuito, ts(oggi - timedelta(days=90))))
         sid = cur.lastrowid
+        cur.execute("UPDATE spettacoli SET immagine = ? WHERE id = ?", (immagine_caricata(cartella_immagini, sid), sid))
         inizio, passo, num_repliche = PROGRAMMAZIONE[idx]
         for k in range(num_repliche):
             giorno = inizio + k * passo

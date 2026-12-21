@@ -328,3 +328,22 @@ def test_TC62_ingresso_gratuito_con_prenotazione(client, operatore, spettatore):
 
     # gli incontri di esempio sono gratuiti
     assert all(s["gratuito"] == 1 for s in client.get("/api/spettacoli?genere=incontri").get_json())
+
+
+def test_TC63_reset_mantiene_immagini(tmp_path):
+    # dopo il reset del database le immagini caricate restano collegate ai loro spettacoli
+    import sqlite3
+
+    from backend.seed import seed
+    cartella = tmp_path / "immagini"
+    cartella.mkdir()
+    (cartella / "spettacolo-3-0123abcd.jpg").write_bytes(b"x")
+    (cartella / "spettacolo-3-copia.jpg").write_bytes(b"x")  # nome non generato dal server: ignorato
+    percorso = tmp_path / "teatro.db"
+    seed(str(percorso), cartella_immagini=cartella)
+    seed(str(percorso), cartella_immagini=cartella, sovrascrivi=True)
+    conn = sqlite3.connect(percorso)
+    immagini = dict(conn.execute("SELECT id, immagine FROM spettacoli").fetchall())
+    conn.close()
+    assert immagini[3] == "spettacolo-3-0123abcd.jpg"
+    assert all(v is None for k, v in immagini.items() if k != 3)

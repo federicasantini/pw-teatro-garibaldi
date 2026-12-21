@@ -24,7 +24,7 @@ _contatore = itertools.count(1)
 @pytest.fixture
 def app(tmp_path):
     db_path = tmp_path / "test.db"
-    seed(str(db_path))
+    seed(str(db_path), cartella_immagini=tmp_path / "immagini")
     return create_app({"DATABASE": str(db_path), "LOG_DIR": str(tmp_path / "log"), "TESTING": True,
                        "CARTELLA_IMMAGINI": str(tmp_path / "immagini"),  # i test non scrivono nel frontend
                        "SMTP": None})  # i test non inviano email anche se presente file .env
