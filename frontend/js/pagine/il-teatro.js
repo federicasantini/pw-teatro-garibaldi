@@ -31,7 +31,7 @@
   function mostra(indice) {
     corrente = (indice + miniature.length) % miniature.length;
     const link = miniature[corrente];
-    const { larghezza, altezza, alt, didascalia, fonte } = link.dataset;
+    const { larghezza, altezza, alt, didascalia, fonte, autore } = link.dataset;
     grande.src = link.href;
     grande.width = larghezza;
     grande.height = altezza;
@@ -44,7 +44,11 @@
       credito.href = fonte;
       credito.target = "_blank";
       credito.rel = "noopener";
-      credito.innerHTML = 'Slow Sicily<span class="visually-hidden"> (si apre in una nuova scheda)</span>';
+      credito.textContent = autore;
+      const nota = document.createElement("span");
+      nota.className = "visually-hidden";
+      nota.textContent = " (si apre in una nuova scheda)";
+      credito.append(nota);
       titolo.append(" - Foto ", credito);
     }
   }
