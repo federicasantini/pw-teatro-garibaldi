@@ -248,8 +248,8 @@ Le personalizzazioni (`css/style.css`) usano **le variabili dei Design Tokens It
 ### Accessibilità
 
 - Contrasti WCAG 2.1 AA: testo ≥ 4,5:1, contorni dei controlli e indicatori grafici ≥ 3:1;
-- Verifica con axe-core (WCAG 2.0/2.1 A e AA) su 29 pagine e stati, a 1280 e 320 pixel: nessuna violazione rilevata;
-- Nessuno scorrimento orizzontale a 320 pixel di larghezza; prenotazione completabile da tastiera;
+- Verifica con axe DevTools – Web Accessibility Testing (WCAG 2.0/2.1 A e AA) a 1280 e 320 pixel: nessuna violazione rilevata;
+- Nessuno scorrimento orizzontale a 320 pixel di larghezza e prenotazione completabile da tastiera;
 - Bozza della **dichiarazione di accessibilità** in `frontend/accessibilita.html`, raggiungibile tramite link nel footer, con le non conformità note (grafico giornaliero senza testo alternativo e scadenza della sessione senza preavviso) e i dati che può fornire solo il Comune.
 
 Il kit (CSS, bundle JS con Popper, sprite delle icone, font) è incluso in `frontend/vendor/` e servito dallo stesso server: non è presente alcuna richiesta a CDN, coerente con la Content Security Policy. Le conferme usano la finestra modale del kit al posto di `confirm()`.
