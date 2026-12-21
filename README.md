@@ -115,7 +115,10 @@ Per attivare l'invio:
 2. provare la configurazione con `python -m backend.posta indirizzo@esempio.it`;
 3. riavviare il server.
 
-Il file `.env` è escluso da git. Con `TG_SMTP_SOLO_A` tutte le email arrivano a una sola casella di prova; senza, gli account dimostrativi (`example.com`, `teatrogaribaldi.it`) sono esclusi dall'invio perché le caselle non esistono. Se il server di posta non risponde, il sito continua a funzionare e l'errore viene scritto nel log.
+Il file `.env` è escluso da git. Con `TG_SMTP_SOLO_A` tutte le email arrivano a una sola casella di prova.
+Gli account dimostrativi (`example.com`, `teatrogaribaldi.it`) sono esclusi dall'invio perché le caselle non esistono.
+Se il server di posta non risponde, il sito continua a funzionare e l'errore viene scritto nel log.
+
 
 Attività periodiche (promemoria il giorno prima dell'evento prenotato, chiusura automatica delle repliche
 terminate, pulizia di sessioni e gestione tentativi di accesso), da pianificare ad esempio ogni ora con `cron` o con:
@@ -243,7 +246,7 @@ L'interfaccia è costruita con **Bootstrap Italia 2.18**, il kit di sviluppo di 
 | Accesso | Campo password con mostra/nascondi, *checkbox*, *callout* |
 | Footer | *Footer* con colonne di link e *small prints* |
 
-Le personalizzazioni (`css/style.css`) usano **le variabili dei Design Tokens Italia 1.3.3** (`frontend/vendor/design-tokens-italia/variables.css`) per colori, tipografia, spaziature, bordi, raggi e dimensioni delle icone. Anche le locandine dei generi usano famiglie di colore dei token (blue, slate, teal, seagreen, orange).
+Le personalizzazioni (`css/style.css`) usano **le variabili dei Design Tokens Italia 1.3.3** (`frontend/vendor/design-tokens-italia/variables.css`) per colori, tipografia, spaziature, bordi, raggi e dimensioni delle icone. Anche le locandine dei generi usano famiglie di colore dei token.
 
 ### Accessibilità
 
@@ -287,6 +290,6 @@ L'analisi di applicabilità della NIS2 al teatro, la corrispondenza con le misur
 ## Note sul prototipo
 I dati sono simulati: il Teatro Garibaldi è trattato come caso di studio e utenti, spettacoli e date della stagione sono ipotetici.
 
-Senza un server di posta configurato le email non partono: i messaggi restano consultabili nella pagina *Notifiche*.
+Senza un server di posta configurato le email non partono: i messaggi rimangono consultabili solo nella pagina *Notifiche*.
 
 La lettura del QR code da fotocamera usa l'API nativa `BarcodeDetector` (per Chrome, Edge, Android); sugli altri browser resta disponibile l'inserimento manuale del codice.
