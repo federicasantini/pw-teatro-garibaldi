@@ -266,9 +266,11 @@ const UI = (() => {
   }
 
   // immagine dello spettacolo
-  function immagineSpettacolo(s, classe = "") {
+  function immagineSpettacolo(s, classe = "", alt = "") {
     if (s.immagine) {
-      return `<img src="img/spettacoli/${encodeURIComponent(s.immagine)}" alt="" loading="lazy" class="${classe}">`;
+      // l'immagine si vede intera (anche una locandina verticale o quadrata) su uno sfondo del colore del genere
+      return `<div class="cornice-foto ${esc(s.genere)} ${classe}">
+          <img src="img/spettacoli/${encodeURIComponent(s.immagine)}" alt="${esc(alt)}" loading="lazy"></div>`;
     }
     return `<div class="locandina ${esc(s.genere)} ${classe}" aria-hidden="true">${GENERI[s.genere] || ""}</div>`;
   }

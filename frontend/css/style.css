@@ -270,11 +270,29 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
 }
 
 /* foto dello spettacolo nelle card */
-.foto-spettacolo {
-  display: block;
+.scheda-spettacolo .foto-spettacolo {
   width: 100%;
-  aspect-ratio: 16 / 6;
-  object-fit: cover;
+  aspect-ratio: 16 / 9;
+}
+
+.cornice-foto {
+  position: relative;
+}
+
+.cornice-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.foto-dettaglio {
+  aspect-ratio: 16 / 9;
+  max-height: 420px;
+  margin-bottom: var(--it-spacing-s);
+  border-radius: var(--it-radius-smooth);
+  overflow: hidden;
 }
 
 /* anteprima dell'immagine nel modulo di gestione dello spettacolo */
@@ -437,27 +455,27 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
 .badge.genere.ragazzi { background-color: var(--it-color-orange-30); }
 .badge.genere.incontri { background-color: var(--it-color-red-30); }
 
-:is(.locandina, .evento, .campione).prosa {
+:is(.locandina, .evento, .campione, .cornice-foto).prosa {
   background: linear-gradient(135deg, var(--it-color-blue-20), var(--it-color-blue-40));
 }
 
-:is(.locandina, .evento, .campione).lirica {
+:is(.locandina, .evento, .campione, .cornice-foto).lirica {
   background: linear-gradient(135deg, var(--it-color-slate-20), var(--it-color-slate-44));
 }
 
-:is(.locandina, .evento, .campione).danza {
+:is(.locandina, .evento, .campione, .cornice-foto).danza {
   background: linear-gradient(135deg, var(--it-color-teal-20), var(--it-color-teal-26));
 }
 
-:is(.locandina, .evento, .campione).musica {
+:is(.locandina, .evento, .campione, .cornice-foto).musica {
   background: linear-gradient(135deg, var(--it-color-seagreen-14), var(--it-color-seagreen-24));
 }
 
-:is(.locandina, .evento, .campione).ragazzi {
+:is(.locandina, .evento, .campione, .cornice-foto).ragazzi {
   background: linear-gradient(135deg, var(--it-color-orange-20), var(--it-color-orange-30));
 }
 
-:is(.locandina, .evento, .campione).incontri {
+:is(.locandina, .evento, .campione, .cornice-foto).incontri {
   background: linear-gradient(135deg, var(--it-color-red-25), var(--it-color-red-37));
 }
 

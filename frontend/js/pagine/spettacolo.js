@@ -29,6 +29,9 @@
       $("genere").textContent = UI.GENERI[s.genere];
       $("genere").className = `badge rounded-pill genere ${s.genere} mb-2`;
       $("gratuito").hidden = !s.gratuito;
+      if (s.gratuito) $("nota-pagamento").textContent = "Ingresso gratuito.";
+      $("immagine-spettacolo").innerHTML = s.immagine ? UI.immagineSpettacolo(s, "foto-dettaglio", `Locandina di ${s.titolo}`) : "";
+      $("immagine-spettacolo").hidden = !s.immagine;
       $("titolo").textContent = s.titolo;
       $("sottotitolo").textContent = [s.autore, s.compagnia].filter(Boolean).join(" · ");
       $("descrizione").textContent = s.descrizione || "";

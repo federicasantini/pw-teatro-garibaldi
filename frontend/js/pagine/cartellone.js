@@ -38,7 +38,7 @@
     return `<div class="col-12 col-md-6 col-lg-4">
         <div class="card-wrapper card-space">
           <article class="card card-bg shadow-sm rounded scheda-spettacolo">
-            <div class="locandina ${UI.esc(s.genere)}" aria-hidden="true">${UI.GENERI[s.genere] || ""}</div>
+            ${UI.immagineSpettacolo(s, "foto-spettacolo")}
             <div class="card-body">
               <div class="category-top">
                 <span class="badge rounded-pill genere ${UI.esc(s.genere)}">${UI.GENERI[s.genere] || ""}</span>
