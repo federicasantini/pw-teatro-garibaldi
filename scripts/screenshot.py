@@ -74,7 +74,7 @@ def main() -> None:
     USCITA.mkdir(parents=True, exist_ok=True)
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch()
+            browser = p.chromium.launch(args=["--lang=it-IT"], env={**os.environ, "LANG": "it_IT.UTF-8"})
             esegui(browser, p, base, env["TG_DATABASE"])
             browser.close()
     finally:
@@ -234,6 +234,16 @@ def esegui(browser, p, base: str, db: str) -> None:
     page.wait_for_timeout(800)
     foto(page, "14_sicurezza")
     ctx.close()
+
+    page = contesto().new_page()
+    page.goto(base + "/il-teatro.html")
+    page.wait_for_load_state("networkidle")
+    foto(page, "15_il_teatro", full_page=True)
+    page.locator(".galleria-teatro .thumb-nav a").first.click()
+    page.wait_for_selector("#modale-foto.show")
+    page.wait_for_timeout(400)
+    foto(page, "15b_foto_teatro")
+    page.context.close()
 
     # ------------------------------------------------------------- smartphone
     ctx = browser.new_context(**p.devices["iPhone 13"], locale="it-IT", timezone_id="Europe/Rome")
