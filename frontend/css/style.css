@@ -359,6 +359,23 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
 }
 
 /* Famiglia di colori per genere */
+/* badge della categoria (card e carosello): tinta piena della famiglia, testo bianco (contrasto ≥ 4,5:1) */
+.badge.genere {
+  --bs-badge-padding-x: 0.75em;
+  --bs-badge-padding-y: 0.35em;
+  --bs-badge-font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--it-color-text-inverse);
+  background-color: var(--it-color-blue-40);
+}
+
+.badge.genere.lirica { background-color: var(--it-color-slate-44); }
+.badge.genere.danza { background-color: var(--it-color-teal-26); }
+.badge.genere.musica { background-color: var(--it-color-seagreen-24); }
+.badge.genere.ragazzi { background-color: var(--it-color-orange-30); }
+.badge.genere.incontri { background-color: var(--it-color-red-30); }
+
 :is(.locandina, .evento, .campione).prosa {
   background: linear-gradient(135deg, var(--it-color-blue-20), var(--it-color-blue-40));
 }
@@ -377,6 +394,10 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
 
 :is(.locandina, .evento, .campione).ragazzi {
   background: linear-gradient(135deg, var(--it-color-orange-20), var(--it-color-orange-30));
+}
+
+:is(.locandina, .evento, .campione).incontri {
+  background: linear-gradient(135deg, var(--it-color-red-25), var(--it-color-red-37));
 }
 
 .stelle {

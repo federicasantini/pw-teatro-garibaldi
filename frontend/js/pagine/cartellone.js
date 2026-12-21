@@ -41,7 +41,7 @@
             <div class="locandina ${UI.esc(s.genere)}" aria-hidden="true">${UI.GENERI[s.genere] || ""}</div>
             <div class="card-body">
               <div class="category-top">
-                <span class="category">${UI.GENERI[s.genere] || ""}</span>
+                <span class="badge rounded-pill genere ${UI.esc(s.genere)}">${UI.GENERI[s.genere] || ""}</span>
                 <span class="data">${s.durata_minuti ? `${s.durata_minuti} min` : ""}</span>
               </div>
               <h3 class="card-title h5">${UI.esc(s.titolo)}</h3>
