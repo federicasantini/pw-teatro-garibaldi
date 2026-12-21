@@ -26,9 +26,8 @@ const UI = (() => {
     return `<span class="stelle" role="img" aria-label="Voto ${esc(voto)} su 5">${s}</span>`;
   };
 
-  const LOGO = `<svg class="icon logo-teatro" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <path d="M4 6h32v4c-4 0-6 3-6 8v16h-4V18c0-6-3-8-6-8s-6 2-6 8v16h-4V18c0-5-2-8-6-8z" fill="currentColor"/>
-      <circle cx="20" cy="22" r="3" fill="currentColor"/></svg>`;
+  // pittogramma del teatro
+  const LOGO = `<img class="icon logo-teatro" src="img/teatro-garibaldi-negativo.svg" alt="" width="48" height="48">`;
 
   // HEADER
   function testata() {
@@ -95,7 +94,8 @@ const UI = (() => {
                     <div class="it-brand-wrapper">
                       <a href="index.html">${LOGO}
                         <div class="it-brand-text">
-                          <div class="it-brand-title">Teatro Garibaldi</div>
+                          <div class="it-brand-title py-2">Teatro Garibaldi</div>
+                          <div class="it-brand-tagline">Mazara del Vallo</div>
                         </div>
                       </a>
                     </div>
@@ -153,7 +153,7 @@ const UI = (() => {
       sopra = false;
       chiusura = setTimeout(() => tendina().hide(), 250);
     });
-    // il clic sul pulsante non chiude il menu appena aperto, esc invece lo chiude sempre
+    // il click sul pulsante non chiude il menu appena aperto, esc invece lo chiude sempre
     bottone.addEventListener("hide.bs.dropdown", (e) => { if (sopra) e.preventDefault(); });
     window.addEventListener("keydown", () => { sopra = false; }, true);
   }
@@ -179,7 +179,8 @@ const UI = (() => {
                 <div class="it-brand-wrapper">
                   <a href="index.html">${LOGO}
                     <div class="it-brand-text">
-                      <h2 class="no_toc">Teatro Garibaldi</h2>
+                      <h2 class="no_toc pt-2">Teatro Garibaldi</h2>
+                      <p class="it-brand-tagline mb-0">Mazara del Vallo</p>
                     </div>
                   </a>
                 </div>
@@ -190,13 +191,13 @@ const UI = (() => {
                 <div class="col-lg-4 col-md-4 pb-2">
                   <div class="d-flex align-items-center mb-3">
                     <a class="d-lg-block fw-bold" href="https://www.comune.mazaradelvallo.tp.it/it">
-                    <img src="img/logo-Comune-Mazara.jpg" alt="Stemma Comune Mazara" height="30px" style="padding-right: 5px;" /></a>
-                    <span class="fw-bold">Teatro Comunale di Mazara del Vallo</span>
+                    <img src="img/logo-Comune-Mazara.jpg" alt="Stemma Comune Mazara" height="28px" style="padding-right: 5px;" /></a>
+                    <span class="fw-bold">Comune di Mazara del Vallo</span>
                   </div>
                   <p>Via Carmine, 15 <br/>
                     91026 Mazara del Vallo (TP) <br/>
                     Telefono: <a href="tel:+390923998033">0923 998033</a> <br/>
-                    Email: <a href="mailto:info@teatrogaribaldi.mazara.it" class="fst-italic">info@teatrogaribaldi.mazara.it</a>
+                    Email: <a href="mailto:info@teatrogaribaldi.mazara.it">info@teatrogaribaldi.mazara.it</a>
                   </p>
                 </div>
                 <div class="col-lg-4 col-md-4 pb-2">

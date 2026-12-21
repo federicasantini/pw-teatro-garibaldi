@@ -1,9 +1,11 @@
 <!doctype html>
 <html lang="it">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Il Teatro · Teatro Garibaldi</title>
+  <link rel="icon" href="img/favicon.ico" sizes="32x32">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="vendor/bootstrap-italia/css/bootstrap-italia.min.css">
   <link rel="stylesheet" href="vendor/design-tokens-italia/variables.css">
@@ -11,70 +13,98 @@
   <link rel="stylesheet" href="vendor/fontawesome-7.3.1/css/all.min.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
   <main id="principale" class="container my-5">
-    <div class="row"><div class="col-lg-8">
-      <nav aria-label="Percorso di navigazione" class="breadcrumb-container">
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a href="index.html">Home</a><span class="separator">/</span></li>
-          <li class="breadcrumb-item active" aria-current="page">Il Teatro</li>
-        </ol>
-      </nav>
-      <h1>Il Teatro</h1>
+    <div class="row">
+      <div class="col-lg-8">
+        <nav aria-label="Percorso di navigazione" class="breadcrumb-container">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="index.html">Home</a><span class="separator">/</span></li>
+            <li class="breadcrumb-item active" aria-current="page">Il Teatro</li>
+          </ol>
+        </nav>
+        <h1>Il Teatro del Popolo</h1>
 
-      <p class="lead">Il Teatro Garibaldi è il teatro comunale di Mazara del Vallo, di proprietà del Comune che ne cura
-        la gestione.</p>
+        <p class="lead">Luogo ricco di storia nel cuore di Mazara del Vallo</p>
 
-      <h2 class="h4 mt-5" id="storia">La storia</h2>
-      <p>Il teatro nacque durante i moti del 1848, quando un comitato cittadino prese il posto dell'amministrazione
-        borbonica. Il progetto fu affidato al canonico Gaspare Viviani, che si ispirò al teatro di Trapani. Fu inaugurato
-        il 12 gennaio 1849 con il nome di <strong>Teatro del Popolo</strong> e nel 1862 venne intitolato a Giuseppe
-        Garibaldi.</p>
-      <p>Ospitò opere liriche, operette e prosa: nel 1874 l'attore Tommaso Salvini vi tenne quindici rappresentazioni.
-        Dal 1930 l'attività diminuì, fino alla chiusura nel 1950. Dopo lunghi restauri il teatro ha riaperto al pubblico
-        nel 2010 e ha ripreso gli spettacoli nel 2011. Nel 2022 si sono conclusi altri lavori, finanziati dalla Regione
-        Siciliana, contro l'umidità e per la macchina scenica, il sipario e l'impianto audio.</p>
+        <h2 class="h4 mt-5" id="storia">La storia</h2>
+        <p>Il teatro nacque durante i moti del 1848, quando un comitato cittadino prese il posto dell'amministrazione
+          borbonica. Il progetto fu affidato al canonico Gaspare Viviani, che si ispirò al teatro di Trapani. Fu
+          inaugurato
+          il 12 gennaio 1849 con il nome di <strong>Teatro del Popolo</strong> e nel 1862 venne intitolato a Giuseppe
+          Garibaldi.</p>
+        <p>Ospitò opere liriche, operette e prosa: nel 1874 l'attore Tommaso Salvini vi tenne quindici rappresentazioni.
+          Dal 1930 l'attività diminuì, fino alla chiusura nel 1950. Dopo lunghi restauri il teatro ha riaperto al
+          pubblico
+          nel 2010 e ha ripreso gli spettacoli nel 2011. Nel 2022 si sono conclusi altri lavori, finanziati dalla
+          Regione
+          Siciliana, contro l'umidità e per la macchina scenica, il sipario e l'impianto audio.</p>
 
-      <h2 class="h4 mt-5" id="sala">La sala</h2>
-      <p>La sala ha la forma a ferro di cavallo tipica dei teatri all'italiana: una platea, due ordini di palchi e il
-        loggione. Semplice all'esterno, all'interno è ricca di pitture e ornamenti del folclore siciliano, simili a quelli
-        dei carretti. Per costruirla fu usato in buona parte il legno recuperato dalle barche.</p>
-      <p>Può ospitare circa cento spettatori. In questo prototipo la sala ha 92 posti: 52 in platea, 28 nei palchi e 12
-        nel loggione.</p>
-      <!-- Per una fotografia: salvala in frontend/img/ e inseriscila così, con un testo alternativo che la descriva:
+        <h2 class="h4 mt-5" id="sala">La sala</h2>
+        <p>La sala ha la forma a ferro di cavallo tipica dei teatri all'italiana: una platea, due ordini di palchi e il
+          loggione. Semplice all'esterno, all'interno è ricca di pitture e ornamenti del folclore siciliano, simili a
+          quelli
+          dei carretti. Per costruirla fu usato in buona parte il legno recuperato dalle barche.</p>
+        <p>Può ospitare circa cento spettatori. In questo prototipo la sala ha 92 posti: 52 in platea, 28 nei palchi e
+          12
+          nel loggione.</p>
+        <!-- Per una fotografia: salvala in frontend/img/ e inseriscila così, con un testo alternativo che la descriva:
            <img src="img/sala.jpg" class="img-fluid" alt="La sala del Teatro Garibaldi vista dal palcoscenico">
            Usa solo immagini tue o di cui hai il permesso, e indica l'autore. -->
 
-      <h2 class="h4 mt-5" id="come-arrivare">Come arrivare</h2>
-      <ul>
-        <li><strong>Indirizzo:</strong> Via Carmine, 15 – 91026 Mazara del Vallo (TP)</li>
-        <li><strong>A piedi:</strong> il teatro è nel centro storico, nella stessa via del Municipio</li>
-      </ul>
+        <h2 class="h4 mt-5" id="come-arrivare">Come arrivare</h2>
+        <ul>
+          <li><strong>Indirizzo:</strong> Via Carmine, 15 – 91026 Mazara del Vallo (TP)</li>
+          <li><strong>A piedi:</strong> il teatro è nel centro storico, nella stessa via del Municipio</li>
+        </ul>
 
-      <!-- Mappa: Google Maps viene caricato solo se l'utente lo chiede (js/pagine/il-teatro.js),
+        <!-- Mappa: Google Maps viene caricato solo se l'utente lo chiede (js/pagine/il-teatro.js),
            così chi non clicca non trasmette dati a Google. -->
-      <div class="mappa mt-4" id="mappa">
-        <p class="mb-2">La mappa è fornita da Google Maps: se la mostri, il tuo browser si collega ai server di Google.</p>
-        <button type="button" class="btn btn-outline-primary btn-sm me-3" id="mostra-mappa">
-          <i class="fa-solid fa-map-location-dot me-1" aria-hidden="true"></i>Mostra la mappa</button>
-        <a href="https://www.google.com/maps/search/?api=1&amp;query=Teatro+Garibaldi+Mazara+del+Vallo" target="_blank"
-          rel="noopener">Apri in Google Maps<span class="visually-hidden"> (si apre in una nuova scheda)</span></a>
+        <div class="mappa mt-4" id="mappa">
+          <p class="mb-2">La mappa è fornita da Google Maps: se la mostri, il tuo browser si collega ai server di
+            Google.</p>
+          <button type="button" class="btn btn-outline-primary btn-sm me-3" id="mostra-mappa">
+            <i class="fa-solid fa-map-location-dot me-1" aria-hidden="true"></i>Mostra la mappa</button>
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Teatro+Garibaldi+Mazara+del+Vallo"
+            target="_blank" rel="noopener">Apri in Google Maps<span class="visually-hidden"> (si apre in una nuova
+              scheda)</span></a>
+        </div>
+
+        <h2 class="h4 mt-5" id="gestione">Chi gestisce il teatro</h2>
+        <p>Il teatro è gestito dal Comune di Mazara del Vallo, Via Carmine, 8. Per informazioni: centralino
+          <a href="tel:+390923671111">0923 671111</a> o <a href="https://www.comune.mazaradelvallo.tp.it/it"
+            target="_blank" rel="noopener">sito del Comune<span class="visually-hidden"> (si apre in una nuova
+              scheda)</span></a>.
+        </p>
+
+        <h2 class="h4 mt-5" id="fonti">Fonti</h2>
+        <ul>
+          <li><a
+              href="https://www.regione.sicilia.it/la-regione-informa/mazara-vallo-restauro-teatro-giuseppe-garibaldi"
+              target="_blank" rel="noopener">Regione Siciliana, restauro del teatro<span class="visually-hidden"> (si
+                apre in una nuova scheda)</span></a></li>
+          <li><a
+              href="https://www.unipa.it/dipartimenti/architettura/cds/architetturasedeag2006/.content/documenti/tesi/2013/20130722-ASARO-ANDREA.pdf"
+              target="_blank" rel="noopener">A. Asaro, Il Teatro Garibaldi di Mazara, tesi, Università di Palermo,
+              2013<span class="visually-hidden"> (si apre in una nuova scheda)</span></a></li>
+          <li><a
+              href="https://storiacostituzionale.altervista.org/wp-content/uploads/2021/02/ILTEATRODELPOPOLODIMAZARADELVALLO.PRIMIPASSIDELLAUTONOMIASICILIANA.pdf"
+              target="_blank" rel="noopener">R. La Bua, Il Teatro del Popolo di Mazara del Vallo<span
+                class="visually-hidden"> (si apre in una nuova scheda)</span></a></li>
+          <li><a href="https://www.leviedeitesori.com/rinascera-il-teatro-garibaldi-di-mazara-del-vallo/"
+              target="_blank" rel="noopener">Le Vie dei Tesori, Rinascerà il Teatro Garibaldi<span
+                class="visually-hidden"> (si apre in una nuova scheda)</span></a></li>
+          <li><a href="https://it.wikipedia.org/wiki/Teatro_Garibaldi_(Mazara_del_Vallo)" target="_blank"
+              rel="noopener">Wikipedia, Teatro Garibaldi (Mazara del Vallo)<span class="visually-hidden"> (si apre in
+                una nuova scheda)</span></a></li>
+          <li><a
+              href="https://www.enjoysicilia.it/it/selinunte-valle-del-belice/mazara-del-vallo/teatro-garibaldi-mazara-vallo/"
+              target="_blank" rel="noopener">Enjoy Sicilia, Teatro Garibaldi<span class="visually-hidden"> (si apre in
+                una nuova scheda)</span></a></li>
+        </ul>
       </div>
-
-      <h2 class="h4 mt-5" id="gestione">Chi gestisce il teatro</h2>
-      <p>Il teatro è gestito dal Comune di Mazara del Vallo, Via Carmine, 8. Per informazioni: centralino
-        <a href="tel:+390923671111">0923 671111</a> o <a href="https://www.comune.mazaradelvallo.tp.it/it" target="_blank" rel="noopener">sito del Comune<span class="visually-hidden"> (si apre in una nuova scheda)</span></a>.</p>
-
-      <h2 class="h4 mt-5" id="fonti">Fonti</h2>
-      <ul>
-        <li><a href="https://www.regione.sicilia.it/la-regione-informa/mazara-vallo-restauro-teatro-giuseppe-garibaldi" target="_blank" rel="noopener">Regione Siciliana, restauro del teatro<span class="visually-hidden"> (si apre in una nuova scheda)</span></a></li>
-        <li><a href="https://www.unipa.it/dipartimenti/architettura/cds/architetturasedeag2006/.content/documenti/tesi/2013/20130722-ASARO-ANDREA.pdf" target="_blank" rel="noopener">A. Asaro, Il Teatro Garibaldi di Mazara, tesi, Università di Palermo, 2013<span class="visually-hidden"> (si apre in una nuova scheda)</span></a></li>
-        <li><a href="https://storiacostituzionale.altervista.org/wp-content/uploads/2021/02/ILTEATRODELPOPOLODIMAZARADELVALLO.PRIMIPASSIDELLAUTONOMIASICILIANA.pdf" target="_blank" rel="noopener">R. La Bua, Il Teatro del Popolo di Mazara del Vallo<span class="visually-hidden"> (si apre in una nuova scheda)</span></a></li>
-        <li><a href="https://www.leviedeitesori.com/rinascera-il-teatro-garibaldi-di-mazara-del-vallo/" target="_blank" rel="noopener">Le Vie dei Tesori, Rinascerà il Teatro Garibaldi<span class="visually-hidden"> (si apre in una nuova scheda)</span></a></li>
-        <li><a href="https://it.wikipedia.org/wiki/Teatro_Garibaldi_(Mazara_del_Vallo)" target="_blank" rel="noopener">Wikipedia, Teatro Garibaldi (Mazara del Vallo)<span class="visually-hidden"> (si apre in una nuova scheda)</span></a></li>
-        <li><a href="https://www.enjoysicilia.it/it/selinunte-valle-del-belice/mazara-del-vallo/teatro-garibaldi-mazara-vallo/" target="_blank" rel="noopener">Enjoy Sicilia, Teatro Garibaldi<span class="visually-hidden"> (si apre in una nuova scheda)</span></a></li>
-      </ul>
-    </div></div>
+    </div>
   </main>
 
   <script src="vendor/bootstrap-italia/js/bootstrap-italia.bundle.min.js"></script>
@@ -82,4 +112,5 @@
   <script src="js/ui.js"></script>
   <script src="js/pagine/il-teatro.js"></script>
 </body>
+
 </html>

@@ -62,6 +62,37 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   height: var(--it-icon-size-l);
 }
 
+/* logotipo: nome in Lora, località in Titillium Light maiuscolo */
+.it-brand-title,
+.it-footer .it-brand-text h2 {
+  font-family: 'Lora', Georgia, serif;
+  font-weight: 600;
+}
+
+.it-brand-tagline {
+  font-family: 'Titillium Web', Geneva, Tahoma, sans-serif;
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+}
+
+.it-footer .it-brand-tagline {
+  font-size: 0.875rem;
+}
+
+/* pittogramma nell'header un po' più piccolo del default di Bootstrap Italia (82px) */
+.it-header-center-wrapper .it-header-center-content-wrapper .it-brand-wrapper a .logo-teatro {
+  width: 68px;
+  height: 68px;
+}
+
+@media (max-width: 991.98px) {
+  .it-header-center-wrapper .it-header-center-content-wrapper .it-brand-wrapper a .logo-teatro {
+    width: 48px;
+    height: 48px;
+  }
+}
+
 /* link del footer sottolineati solo all'hover e al focus*/
 .it-footer a,
 .it-footer-main .link-list-wrapper ul li a:not(.disabled) {
