@@ -69,7 +69,7 @@ def login():
         raise ApiError(422, "Il campo 'password' deve essere un testo")
     verifica_tentativi(email)
     riga = query_one("SELECT * FROM utenti WHERE email = ? AND eliminato_il IS NULL", (email,))
-    # Messaggio generico: non rivela se l'email esiste, mitiga l'enumerazione degli account
+    # Messaggio generico, non rivela se l'email esiste
     if not riga or not check_password_hash(riga["password_hash"], password):
         registra_tentativo_fallito(email)
         registra("accesso.fallito", esito="fallito", email=email)

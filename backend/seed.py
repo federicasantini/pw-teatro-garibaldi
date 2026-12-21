@@ -284,8 +284,9 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                  ts(passate[0][2] + timedelta(days=1))))
     cur.execute("INSERT INTO notifiche (utente_id, destinatario, oggetto, corpo, creata_il) VALUES (?, ?, ?, ?, ?)",
                 (demo_id, SPETTATORE_DEMO[2], "Benvenuto al Teatro Garibaldi",
-                 "Ciao Anna,\nil tuo account è attivo. Dal cartellone puoi prenotare i posti e nella tua area "
-                 "personale trovi biglietti, QR code e messaggi.", ts(oggi - timedelta(days=60))))
+                "Ciao Anna,\nil tuo account è attivo. Dalla programmazione puoi prenotare i posti "
+                "e dal menu in alto a destra puoi trovare biglietti, notifiche e dettagli dell'account.",
+                ts(oggi - timedelta(days=60))))
 
     # recensioni per una parte degli spettacoli visti
     # le frasi di ogni voto vengono mescolate e usate una sola volta per evitare recensioni ripetute

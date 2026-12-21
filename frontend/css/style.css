@@ -1039,3 +1039,103 @@ a.evento.passato:hover,
   max-width: 320px;
   word-break: break-word;
 }
+.galleria-teatro .thumb-nav a {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--it-radius-smooth);
+}
+
+.galleria-teatro .thumb-nav a:focus-visible {
+  outline: 3px solid var(--tema-400);
+  outline-offset: 2px;
+}
+
+.galleria-modale .modal-content {
+  color: var(--it-color-text-inverse);
+  background: rgb(0 0 0 / 75%);
+}
+
+.galleria-modale .modal-dialog {
+  margin: 0;
+}
+
+.galleria-modale .modal-header {
+  border: 0;
+}
+
+.galleria-modale .modal-title,
+.galleria-modale .modal-title a {
+  color: var(--it-color-text-inverse);
+}
+
+#modale-foto .modal-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 1.5rem 4rem;
+}
+
+#foto-grande {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.freccia-foto {
+  position: absolute;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  color: var(--tema-200);
+  background: var(--it-color-text-inverse);
+  transform: translateY(-50%);
+}
+
+.freccia-foto.precedente {
+  left: 1rem;
+}
+
+.freccia-foto.successiva {
+  right: 1rem;
+}
+
+.freccia-foto:focus-visible,
+.galleria-modale .btn-close:focus-visible {
+  outline: 3px solid var(--it-color-text-inverse);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767.98px) {
+  #modale-foto .modal-body {
+    padding: 1rem 0.5rem 4.5rem;
+  }
+
+  .freccia-foto {
+    top: auto;
+    bottom: 1rem;
+    transform: none;
+  }
+
+  .freccia-foto.precedente {
+    left: calc(50% - 3rem);
+  }
+
+  .freccia-foto.successiva {
+    right: calc(50% - 3rem);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .galleria-teatro .thumb-nav.thumb-nav-auto-4 li {
+    flex-basis: calc(50% - 16px);
+  }
+}

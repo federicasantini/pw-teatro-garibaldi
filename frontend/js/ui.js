@@ -225,7 +225,7 @@ const UI = (() => {
         </div>
         <div class="it-footer-small-prints clearfix">
           <div class="container d-flex align-items-center justify-content-between">
-            <h3 class="visually-hidden">Collegamenti utili</h3>
+            <h3 class="visually-hidden" style="color: #fff;">Collegamenti utili</h3>
             <ul class="it-footer-small-prints-list list-inline mb-0 d-flex flex-column flex-md-row">
               <li class="list-inline-item"><a href="privacy.html">Privacy policy</a></li>
               <li class="list-inline-item"><a href="accessibilita.html">Dichiarazione di accessibilità</a></li>

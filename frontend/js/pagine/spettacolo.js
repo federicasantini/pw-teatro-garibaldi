@@ -225,8 +225,8 @@
           ${p.num_posti} ${p.num_posti > 1 ? "posti" : "posto"} in ${UI.esc(p.settore)} · ${UI.esc(p.tariffa)} · ${UI.fmtPrezzo(p.importo_totale)}</li>`).join("")}</ul>
         ${uno ? "" : `<p class="mb-2">Totale: <strong>${UI.fmtPrezzo(r.importo_totale)}</strong></p>`}
         ${r.inviata_a ? `<p class="mb-2">Biglietti inviati a <strong>${UI.esc(r.inviata_a)}</strong>.</p>` : ""}
-        ${API.sessione.utente() ? '<a href="area-personale.html">Vai ai miei biglietti (con QR code)</a>'
-          : '<p class="mb-2">Conserva il codice: la tua email ti serve per rivedere la prenotazione o annullare.</p><a href="prenotazione.html">Apri la prenotazione</a>'}</div>`;
+        ${API.sessione.utente() ? '<a href="area-personale.html">Vai ai miei biglietti</a>'
+          : '<p class="mb-2">Conserva il codice: la tua email serve per rivedere la prenotazione o annullare.</p><a href="prenotazione.html">Apri la prenotazione</a>'}</div>`;
   }
 
   $("form-prenota").addEventListener("submit", async (e) => {
