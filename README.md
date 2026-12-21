@@ -68,9 +68,8 @@ teatro-garibaldi/
 │ ├── css/fonts.css # font del kit (Titillium Web, Roboto Mono, Lora)
 │ ├── css/style.css # customizzazioni
 │ └── js/ # api.js, ui.js e pagine/ uno script per pagina
-├── test/ # conftest.py, test_api.py, test_miglioramenti.py, test_sicurezza.py + screenshot in docs/screenshot/test
+├── test/ # conftest.py, test_api.py, test_miglioramenti.py, test_posta.py, test_sicurezza.py + screenshot in docs/screenshot/test
 ├── docs/nis2.md # la piattaforma e la direttiva NIS2 (sezione della relazione)
-├── .github/workflows/ci.yml # lint + test automatici
 ├── docs/diagrammi/ # architettura, ER, casi d'uso, sequenza, stati
 ├── docs/screenshot/ # schermate del prototipo
 ├── scripts/screenshot.py # rigenera le schermate
@@ -95,6 +94,8 @@ python -m backend.app
 ```
 
 Aprire il browser su **http://localhost:5000**
+
+Il database `data/teatro.db` è incluso volutamente nel repository: contiene gli spettacoli, le immagini e i dati dimostrativi usati durante lo sviluppo, così il prototipo si apre già popolato. Gli utenti sono fittizi. Per ripartire da un database nuovo: `python -m backend.seed --reset`.
 
 Variabili d'ambiente (facoltative)
 
@@ -154,7 +155,7 @@ Account dimostrativi:
 Test automatici e controllo dello stile:
 ```bash
 pip install -r requirements-dev.txt
-ruff check .
+python -m ruff check .
 python -m pytest -v
 ```
 
