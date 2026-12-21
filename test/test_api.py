@@ -338,7 +338,7 @@ def test_TC63_reset_mantiene_immagini(tmp_path):
     cartella = tmp_path / "immagini"
     cartella.mkdir()
     (cartella / "spettacolo-3-0123abcd.jpg").write_bytes(b"x")
-    (cartella / "spettacolo-3-copia.jpg").write_bytes(b"x")  # nome non generato dal server: ignorato
+    (cartella / "spettacolo-3-copia.jpg").write_bytes(b"x")  # nome non generato dal server ignorato
     percorso = tmp_path / "teatro.db"
     seed(str(percorso), cartella_immagini=cartella)
     seed(str(percorso), cartella_immagini=cartella, sovrascrivi=True)

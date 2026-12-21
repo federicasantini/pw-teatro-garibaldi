@@ -4,8 +4,8 @@
 
 # python -m backend.seed [--reset] [percorso_db]
 
-# Per sicurezza lo script si rifiuta di sovrascrivere un database esistente:
-# per ricrearlo (cancellando tutti i dati) occorre passare --reset
+# Per sicurezza lo script si rifiuta di sovrascrivere un database esistente
+# per ricrearlo occorre passare --reset
 
 # Le date delle repliche sono calcolate rispetto al giorno di esecuzione, così il
 # prototipo mostra sempre una stagione "in corso" con repliche passate e future
@@ -37,8 +37,8 @@ NOMI = ["Luca", "Sara", "Paolo", "Chiara", "Davide", "Elena", "Matteo", "Frances
 COGNOMI = ["Bianchi", "Colombo", "Ricci", "Marino", "Greco", "Bruno", "Gallo", "Conti",
            "Costa", "Fontana", "Moretti", "Barbieri", "Lombardi", "Testa", "Serra"]
 
-# Teatro Garibaldi di Mazara del Vallo: 92 posti tra platea, due ordini di palchi e loggione
-# La ripartizione per settore e i prezzi sono ipotetici (dati dimostrativi)
+# Teatro Garibaldi di Mazara del Vallo >>>> 92 posti tra platea, due ordini di palchi e loggione
+# La ripartizione per settore con prezzi ipotetici (dati dimostrativi)
 SETTORI = [("Platea", 52, 2800), ("Palchi", 28, 2200), ("Loggione", 12, 1500)]  # prezzi in centesimi
 
 # codice, nome, descrizione, sconto %, richiede documento
@@ -63,17 +63,20 @@ SPETTACOLI = [
      "semiscenica con orchestra da camera.", 150),
     ("Lo schiaccianoci", "Pëtr Il'ič Čajkovskij", "Balletto Giovane Italia", "danza",
      "Il balletto natalizio più amato, in una versione pensata per tutta la famiglia.", 95),
-    ("Concerto di Capodanno", "AA.VV.", "Ensemble Garibaldi", "musica",
-     "Valzer, polke e ouverture dalla tradizione viennese e italiana per salutare il nuovo anno.", 90),
+    ("Concerto degli Amici della Musica", "AA.VV.", "Amici della Musica di Mazara del Vallo", "musica",
+     "Pianoforte, quartetti d'archi e canti per condividere insieme l'amore per la musica.", 90),
     ("Le avventure di Pinocchio", "da Carlo Collodi", "Teatro Piccolo Mondo", "ragazzi",
      "Burattini, musica dal vivo e narrazione per i più piccoli (età consigliata 5-10 anni).", 60),
     ("Il berretto a sonagli", "Luigi Pirandello", "Teatro dell'Ascolto", "prosa",
      "Lo scrivano Ciampa difende il proprio onore davanti a uno scandalo che tutto il paese "
      "vorrebbe mettere a tacere. Una commedia amara sulle apparenze.", 100),
     ("Pierino e il lupo", "Sergej Prokof'ev", "Ensemble Garibaldi", "ragazzi",
-     "Una fiaba musicale in cui ogni personaggio ha la voce di uno strumento dell'orchestra.", 50),
+     "Una fiaba musicale in cui ogni personaggio ha la voce di uno strumento dell'orchestra. "
+     "Pierino, il Gatto, l’Uccellino, l’Anatra, il Nonno, i Cacciatori e il Lupo con una voce narrante "
+     "che coniuga ad arte suoni e immagini. Un classico per tutta la famiglia (consigliato a partire dai 6 anni).\n"
+     "Illustrazione di David De Pasquale", 50),
     ("Canti del Mediterraneo", "AA.VV.", "Ensemble Garibaldi", "musica",
-     "Un viaggio tra le musiche popolari delle due sponde, con voci, corde e percussioni.", 80),
+     "Un viaggio tra le musiche popolari delle due sponde del Mediterraneo, con voci, corde e percussioni.", 80),
     ("Il barbiere di Siviglia", "Gioachino Rossini", "Orchestra e Coro Città Aperta", "lirica",
      "Figaro aiuta il Conte d'Almaviva a conquistare Rosina, sotto gli occhi del geloso Don Bartolo.", 155),
     ("Carmen", "Georges Bizet", "Balletto Giovane Italia", "danza",
@@ -83,35 +86,35 @@ SPETTACOLI = [
     ("Marenostrum - Festival del giornalismo e della fotografia", "AA.VV.", "Festival Marenostrum", "incontri",
      "Incontri, presentazioni di libri e dibattiti sull'attualità del Mediterraneo, con giornalisti, "
      "fotografi e studenti.", 90),
-    ("Mazara il Vallo del Mediterraneo", "AA.VV.", "Forum Mediterraneo 2035", "incontri",
+    ("Mazara: il Vallo del Mediterraneo", "AA.VV.", "Forum Mediterraneo 2035", "incontri",
      "Forum con lectio, panel e tavole rotonde sul futuro del Mediterraneo e della città.", 120),
 ]
 
-# Programmazione di ogni spettacolo: (primo giorno rispetto a oggi, giorni tra una replica e l'altra, numero di repliche)
+# programmazione di ogni spettacolo (primo giorno rispetto a oggi, giorni tra una replica e l'altra, numero di repliche)
 PROGRAMMAZIONE = [
     (-40, 2, 4), (-24, 2, 4), (-8, 2, 4), (8, 2, 4), (24, 2, 4), (40, 2, 4),
     (4, 7, 3), (9, 7, 2), (13, 7, 2), (19, 7, 2), (22, 7, 2), (35, 7, 3),
     (-15, 1, 2), (16, 1, 3),
 ]
 
-# recensioni: ogni testo è un inizio + un dettaglio, così si ottengono molte frasi diverse per ogni voto
+# recensioni
 COMMENTI = {
     5: (["Spettacolo meraviglioso", "Serata indimenticabile", "Bellissimo", "Da non perdere",
          "Emozionante dall'inizio alla fine", "Un piccolo gioiello"],
-        ["attori bravissimi", "allestimento curato in ogni dettaglio", "musiche splendide",
-         "la sala del Garibaldi lo rende ancora più intimo", "regia elegante e ritmo perfetto",
+        ["bravissimi", "allestimento curato in ogni dettaglio", "musiche splendide",
+         "la sala del Garibaldi rende tutto più intimo", "ritmo perfetto",
          "applausi meritatissimi", "tornerò di sicuro"]),
-    4: (["Molto bello", "Spettacolo riuscito", "Bella serata", "Ottima regia",
+    4: (["Molto bello", "Spettacolo riuscito", "Bella serata", "Ottimo",
          "Interpretazioni convincenti", "Consigliato"],
-        ["qualche lungaggine nel secondo atto", "acustica da migliorare nei palchi",
-         "peccato per l'inizio in ritardo", "il primo tempo un po' lento",
+        ["qualche lungaggine di troppo", "acustica da migliorare nei palchi",
+         "peccato per l'inizio in ritardo", "un po' lento",
          "scenografia forse troppo essenziale", "dal loggione si vede meno bene", "poltrone un po' strette"]),
     3: (["Discreto", "Nel complesso sufficiente", "Così così", "Interpretazioni buone"],
         ["mi aspettavo di più", "ritmo altalenante", "scenografia essenziale", "finale un po' frettoloso",
-         "qualche attore poco convincente", "troppo lungo per il tema"]),
+         "qualche parte poco convincente", "troppo lungo per il tema"]),
     2: (["Poco coinvolgente", "Non mi ha convinto", "Deludente"],
-        ["visibilità limitata dal loggione", "recitazione sottotono", "si sentiva poco dalle ultime file",
-         "trama difficile da seguire"]),
+        ["visibilità limitata dal loggione", "sottotono", "si sentiva poco dalle ultime file",
+         "difficile da seguire"]),
 }
 
 
@@ -123,8 +126,8 @@ def database_popolato(db_path: str) -> bool:
 
 
 def immagine_caricata(cartella: Path, sid: int) -> str | None:
-    # le immagini caricate dalla gestione restano nella cartella anche dopo il reset del database:
-    # si ricollega allo spettacolo il file più recente con il suo id (nome generato dal server)
+    # le immagini caricate dalla gestione restano nella cartella anche dopo il reset del database
+    # si ricollega allo spettacolo con il suo id
     validi = [f for f in cartella.glob(f"spettacolo-{sid}-*")
               if re.fullmatch(rf"spettacolo-{sid}-[0-9a-f]{{8}}\.(jpg|png|webp)", f.name)]
     return max(validi, key=lambda f: f.stat().st_mtime).name if validi else None
@@ -139,7 +142,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
     ts = tempo.istante
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA foreign_keys = ON")
-    conn.execute("PRAGMA journal_mode = WAL")  # letture concorrenti alle scritture (impostazione persistente)
+    conn.execute("PRAGMA journal_mode = WAL")  # letture concorrenti alle scritture
     conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
     cur = conn.cursor()
 
@@ -153,9 +156,9 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                 "VALUES (?, ?, ?, ?, 'spettatore', 1, ?)",
                 (nome, cognome, email, generate_password_hash(pw), ts(oggi - timedelta(days=60))))
     demo_id = cur.lastrowid
-    hash_comune = generate_password_hash("Password2026!")  # password unica per gli utenti fittizi
+    hash_comune = generate_password_hash("Password2026!")  # password unica per gli utenti demo
     spettatori = []
-    # coppie nome-cognome estratte senza ripetizioni >>>> nessun omonimo tra gli utenti fittizi
+    # coppie nome-cognome estratte senza ripetizioni >>>> nessun omonimo tra gli utenti
     coppie = rnd.sample([(n, c) for n in NOMI for c in COGNOMI], NUM_SPETTATORI_FITTIZI)
     for n, c in coppie:
         cur.execute("INSERT INTO utenti (nome, cognome, email, password_hash, ruolo, consenso_privacy, data_registrazione) "
@@ -178,7 +181,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
             return rnd.choices(["INTERO", "RAGAZZI"], weights=[45, 55])[0]
         return rnd.choices(["INTERO", "UNDER26", "OVER65"], weights=[68, 14, 18])[0]
 
-    # --- sala e settori
+    # sala e settori
     cur.execute("INSERT INTO sale (nome, capienza) VALUES ('Sala del teatro', ?)", (sum(s[1] for s in SETTORI),))
     sala_id = cur.lastrowid
     settori = []
@@ -187,9 +190,9 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                     (sala_id, nome_s, posti, prezzo))
         settori.append((cur.lastrowid, posti, prezzo))
 
-    # --- spettacoli e repliche (stagione: da -40 a +60 giorni rispetto a oggi)
+    # spettacoli e repliche (stagione: da -40 a +60 giorni rispetto a oggi)
     giorni_occupati = set()
-    repliche = []  # (id, spettacolo_id, data, stato, genere)
+    repliche = []  # id, spettacolo_id, data, stato, genere
     listino = {}   # prezzi specifici per replica
     for idx, (titolo, autore, comp, genere, descr, durata) in enumerate(SPETTACOLI):
         gratuito = 1 if genere == "incontri" else 0  # negli esempi gli incontri sono a ingresso gratuito con prenotazione
@@ -211,14 +214,14 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                         (sid, sala_id, quando.strftime("%Y-%m-%dT%H:%M"), stato))
             rid = cur.lastrowid
             repliche.append((rid, sid, quando, stato, genere))
-            if titolo == "Concerto di Capodanno" and k == 0:
-                # serata speciale (Capodanno) con listino maggiorato
+            if titolo == "Concerto degli Amici della Musica" and k == 0:
+                # serata speciale con listino maggiorato
                 for sett_id, _, prezzo in settori:
                     listino[(rid, sett_id)] = prezzo + 700
                     cur.execute("INSERT INTO prezzi_replica (replica_id, settore_id, prezzo_cent) VALUES (?, ?, ?)",
                                 (rid, sett_id, prezzo + 700))
 
-    # prenotazioni simulate (rispettando il limite di posti per utente e replica)
+    # prenotazioni simulate
     codici = set()
     visti = set()
 
@@ -235,7 +238,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
 
     for rid, sid, quando, stato, genere in repliche:
         posti_utente = {}
-        # le repliche passate sono più piene di quelle lontane nel futuro
+        # le repliche passate sono più piene di quelle future
         giorni_mancanti = (quando - oggi).days
         riempimento = 0.85 if giorni_mancanti < 0 else max(0.15, 0.7 - giorni_mancanti * 0.01)
         for sett_id, posti, prezzo_base in settori:
@@ -253,7 +256,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                 codici.add(codice)
                 anticipo = rnd.randint(1, 30)
                 data_pren = quando - timedelta(days=anticipo, minutes=rnd.randint(0, 600))
-                if data_pren >= oggi:  # repliche future: prenotazioni distribuite nell'ultimo mese
+                if data_pren >= oggi:  # prenotazioni distribuite nell'ultimo mese
                     data_pren = oggi - timedelta(days=rnd.randint(0, 29), hours=rnd.randint(1, 12))
                 if stato == "conclusa":
                     st = "utilizzata" if rnd.random() < 0.93 else "annullata"
@@ -266,8 +269,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                 if st == "utilizzata":
                     visti.add((uid, sid, quando))
 
-    #     storico dello spettatore demo: due spettacoli visti (uno già recensito)
-    #     e una prenotazione futura confermata
+    # storico dello spettatore demo >>>> due spettacoli visti e uno già recensito + prenotazione futura confermata
     passate = [r for r in repliche if r[3] == "conclusa"]
     future = [r for r in repliche if r[3] == "programmata"]
     demo_pren = [(passate[0], "utilizzata", 2, 0), (passate[4], "utilizzata", 1, 1), (future[1], "confermata", 2, 1)]
@@ -285,8 +287,8 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
                  "Ciao Anna,\nil tuo account è attivo. Dal cartellone puoi prenotare i posti e nella tua area "
                  "personale trovi biglietti, QR code e messaggi.", ts(oggi - timedelta(days=60))))
 
-    # feedback per una parte degli spettacoli visti
-    # le frasi di ogni voto vengono mescolate e usate una sola volta >>>> nessuna recensione ripetuta
+    # recensioni per una parte degli spettacoli visti
+    # le frasi di ogni voto vengono mescolate e usate una sola volta per evitare recensioni ripetute
     frasi = {v: rnd.sample([f"{a}, {d}" for a in inizi for d in dettagli], len(inizi) * len(dettagli))
              for v, (inizi, dettagli) in COMMENTI.items()}
     recensiti = set()
