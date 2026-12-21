@@ -83,7 +83,7 @@ def test_account_dimostrativi_esclusi(app, client, inviate):
 
 
 def test_posta_non_disponibile(client, inviate, monkeypatch):
-    # se il server di posta non risponde la richiesta va comunque a buon fine 
+    # se il server di posta non risponde la richiesta va comunque a buon fine
     def rotto(*_, **__):
         raise ConnectionRefusedError("spento")
     monkeypatch.setattr(posta.smtplib, "SMTP", rotto)
@@ -99,7 +99,7 @@ def test_un_destinatario_rifiutato_non_ferma_gli_altri(app, inviate):
 
 
 def test_nessuna_email_se_l_operazione_viene_annullata(app, client, inviate, monkeypatch):
-    # annullamento di una replica interrotto a metà >>>> i dati tornano come prima e non parte nessuna email 
+    # annullamento di una replica interrotto a metà >>>> i dati tornano come prima e non parte nessuna email
     from backend.api import catalogo
     h = registra(client, "ada@posta.test")
     rep = prima_replica_futura(client)

@@ -44,12 +44,12 @@
 
   function mostraRepliche(repliche, attivo) {
     vaiA(1, false);
-    $("testa-passi").hidden = $("titolo-date").hidden = true;
+    $("header-passi").hidden = $("titolo-date").hidden = true;
     if (!attivo) { $("repliche").innerHTML = '<li class="text-secondary">Spettacolo ritirato, non è più possibile prenotare</li>'; return; }
     const adesso = new Date();
     const future = repliche.filter((r) => new Date(r.data_ora) > adesso && r.stato !== "conclusa");
     if (!future.length) { $("repliche").innerHTML = '<li class="text-secondary">Nessuna replica prenotabile</li>'; return; }
-    $("testa-passi").hidden = $("titolo-date").hidden = false;
+    $("header-passi").hidden = $("titolo-date").hidden = false;
     $("repliche").innerHTML = future.map((r) => {
       const esaurito = r.posti_disponibili === 0 || r.stato === "annullata";
       const nota = r.stato === "annullata" ? '<span class="badge bg-danger">Annullata</span>'
@@ -118,7 +118,7 @@
     if (!API.sessione.utente()) { location.href = `accedi.html?torna=${encodeURIComponent("spettacolo.html?id=" + id)}`; return; }
     try {
       const r = await API.entraInAttesa(replicaId, Number($(`attesa-${replicaId}`).value));
-      UI.avviso($("esito"), `Sei in lista d'attesa (posizione ${r.posizione}). Ti avviseremo nei tuoi messaggi se si liberano posti.`, "ok");
+      UI.avviso($("esito"), `Sei in lista d'attesa (posizione ${r.posizione}). Ti avviseremo se si liberano dei posti.`, "ok");
     } catch (err) { UI.avviso($("esito"), err.message, "errore"); }
   }
 
@@ -168,7 +168,7 @@
       <p class="mb-3">${UI.esc($("data-scelta").textContent)}<br>${UI.esc(settore.settore)}</p>
       <ul class="righe-riepilogo">${righe}</ul>
       <div class="totale"><span>Totale</span><span>${UI.fmtPrezzo(totaleCent() / 100)}</span></div>
-      ${ridotte.length ? `<p class="small mb-0">${UI.icona("info-circle", "icon icon-xs me-1")}All'ingresso è necessario esibire un documento per: ${ridotte.join(", ")}</p>` : ""}`;
+      ${ridotte.length ? `<p class="small mb-0">${UI.icona("info-circle", "icon icon-xs me-1")}All'ingresso è necessario esibire un documento per ${ridotte.join(", ")}</p>` : ""}`;
   }
 
   // bozza durante l'accesso
@@ -223,7 +223,7 @@
         ${uno ? "" : `<p class="mb-2">Totale: <strong>${UI.fmtPrezzo(r.importo_totale)}</strong></p>`}
         ${r.inviata_a ? `<p class="mb-2">Biglietti inviati a <strong>${UI.esc(r.inviata_a)}</strong>.</p>` : ""}
         ${API.sessione.utente() ? '<a href="area-personale.html">Vai ai miei biglietti (con QR code)</a>'
-          : '<p class="mb-2">Conserva il codice: con la tua email ti serve per rivedere il QR code o annullare.</p><a href="prenotazione.html">Apri la prenotazione</a>'}</div>`;
+          : '<p class="mb-2">Conserva il codice: la tua email ti serve per rivedere la prenotazione o annullare.</p><a href="prenotazione.html">Apri la prenotazione</a>'}</div>`;
   }
 
   $("form-prenota").addEventListener("submit", async (e) => {

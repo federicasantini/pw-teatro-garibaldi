@@ -144,7 +144,6 @@
   src: url('../vendor/bootstrap-italia/fonts/Lora/lora-v20-latin-ext_latin-regular.woff2') format('woff2'),
     url('../vendor/bootstrap-italia/fonts/Lora/lora-v20-latin-ext_latin-regular.woff') format('woff');
 }
-/* Lora (SIL Open Font License, vedi vendor/lora/OFL.txt): solo per il nome del teatro nel logotipo */
 @font-face {
   font-family: 'Lora';
   font-style: normal;

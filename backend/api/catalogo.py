@@ -25,7 +25,7 @@ GENERI = ("prosa", "lirica", "danza", "musica", "ragazzi", "incontri")
 LIMITI_TESTO = {"titolo": 200, "autore": 200, "compagnia": 200, "descrizione": 4000}
 
 # Immagini degli spettacoli caricate dalla gestione
-IMMAGINE_MAX_BYTE = 5 * 1024 * 1024    # 5 MB per file 
+IMMAGINE_MAX_BYTE = 5 * 1024 * 1024    # 5 MB per file
 # nomi dei file generati dal server così quando l'immagine cambia possono essere cancellati solo questi
 NOME_CARICATO = re.compile(r"spettacolo-\d+-[0-9a-f]{8}\.(jpg|png|webp)")
 
@@ -214,7 +214,7 @@ def elimina_immagine(sid):
 @bp.delete("/spettacoli/<int:sid>")
 @login_richiesto("admin")
 def elimina_spettacolo(sid):
-    # eliminazione solo logica >>>> lo spettacolo esce dalla programmazione ma resta lo storico 
+    # eliminazione solo logica >>>> lo spettacolo esce dalla programmazione ma resta lo storico
     if not query_one("SELECT id FROM spettacoli WHERE id = ?", (sid,)):
         raise ApiError(404, "Spettacolo non trovato")
     execute("UPDATE spettacoli SET attivo = 0 WHERE id = ?", (sid,))

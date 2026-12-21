@@ -17,10 +17,11 @@ const UI = (() => {
   const fmtData = (iso, opzioni = {}) => new Date(iso).toLocaleDateString("it-IT", {
     weekday: "short", day: "numeric", month: "long", year: "numeric", ...opzioni });
   const fmtOra = (iso) => new Date(iso).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
-  const fmtEuro = (n) => Number(n || 0).toLocaleString("it-IT", { style: "currency", currency: "EUR" });
+  // in italiano il separatore delle migliaia per default compare solo da 10.000: "always" lo mette anche a 1.000
+  const fmtEuro = (n) => Number(n || 0).toLocaleString("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" });
   // prezzo da mostrare: per gli eventi a ingresso gratuito "Gratuito" invece di 0,00 €
   const fmtPrezzo = (n) => (Number(n || 0) === 0 ? "Gratuito" : fmtEuro(n));
-  const fmtNum = (n) => Number(n || 0).toLocaleString("it-IT");
+  const fmtNum = (n) => Number(n || 0).toLocaleString("it-IT", { useGrouping: "always" });
   const stelle = (voto) => {
     if (voto == null) return "";
     const pieno = Math.round(voto);
@@ -50,7 +51,7 @@ const UI = (() => {
     const zonaUtente = utente
       ? `<div class="nav-item dropdown" id="zona-utente">
           <button class="btn btn-primary btn-icon btn-full dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="menu-utente">
-            <span class="rounded-icon">${icona("user", "icon icon-primary")}<span class="badge bg-danger contatore" data-non-lette hidden></span></span>
+            <span class="icona-utente"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span class="badge bg-danger contatore" data-non-lette hidden></span></span>
             <span class="visually-hidden">Menu utente</span>
             <span class="d-none d-lg-block" id="nome-utente">${esc(utente.nome)} ${esc(utente.cognome || "")}</span>
             ${icona("expand", "icon icon-white d-none d-lg-block")}
@@ -60,7 +61,7 @@ const UI = (() => {
               <li><a class="dropdown-item list-item" href="area-personale.html">${icona("card", "icon icon-sm icon-primary me-1")}<span>I miei biglietti</span></a></li>
               <li><a class="dropdown-item list-item" href="notifiche.html">${icona("mail", "icon icon-sm icon-primary me-1")}<span>Notifiche</span> <span class="badge bg-danger mx-1" data-non-lette hidden></span></a></li>
               <li><a class="dropdown-item list-item" href="account.html">${icona("user", "icon icon-sm icon-primary me-1")}<span>Dettagli account</span></a></li>
-              ${utente.ruolo !== "spettatore" ? '<li><a class="dropdown-item list-item" href="gestione.html">${icona("settings", "icon icon-sm icon-primary me-1")}<span>Area gestione</span></a></li>' : ""}
+              ${utente.ruolo !== "spettatore" ? `<li><a class="dropdown-item list-item" href="gestione.html">${icona("settings", "icon icon-sm icon-primary me-1")}<span>Area gestione</span></a></li>` : ""}
               <li><span class="divider"></span></li>
               <li><button type="button" class="dropdown-item list-item btn-link" id="esci">${icona("logout", "icon icon-sm icon-primary me-1")}<span>Esci</span></button></li>
             </ul></div>
@@ -138,7 +139,7 @@ const UI = (() => {
     if (utente) { apriAlPassaggio(); aggiornaNonLette(); }
   }
 
-  // con il mouse il menu utente si apre al passaggio del cursore, tastiera e touch usano il clic
+  // con il mouse il menu utente si apre al passaggio del cursore, tastiera e touch usano il click
   function apriAlPassaggio() {
     const zona = document.getElementById("zona-utente");
     const bottone = document.getElementById("menu-utente");

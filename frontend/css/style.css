@@ -62,7 +62,6 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   height: var(--it-icon-size-l);
 }
 
-/* logotipo: nome in Lora, località in Titillium Light maiuscolo */
 .it-brand-title,
 .it-footer .it-brand-text h2 {
   font-family: 'Lora', Georgia, serif;
@@ -80,7 +79,6 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   font-size: 0.875rem;
 }
 
-/* pittogramma nell'header un po' più piccolo del default di Bootstrap Italia (82px) */
 .it-header-center-wrapper .it-header-center-content-wrapper .it-brand-wrapper a .logo-teatro {
   width: 68px;
   height: 68px;
@@ -145,9 +143,14 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   --bs-btn-active-border-color: var(--tema-400);
 }
 
-#menu-utente .rounded-icon {
+#menu-utente .icona-utente {
   position: relative;
-  overflow: visible;
+  display: inline-flex;
+}
+
+#nome-utente {
+  font-size: 0.825rem;
+  padding-left: 5px;
 }
 
 #menu-utente .contatore {
@@ -171,12 +174,71 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   font-weight: var(--it-font-weight-regular);
 }
 
+.btn:not(.btn-full):not(.btn-dropdown),
+.btn-xs:not(.btn-full),
+.btn-sm:not(.btn-full),
+.btn-lg:not(.btn-full) {
+  border-radius: 50rem;
+}
+
+.btn-outline-primary:not(:disabled):hover,
+.btn-outline-primary:not(:disabled):focus-visible {
+  background-color: var(--tema-400);
+  color: var(--it-color-text-inverse);
+}
+
+.bg-dark .btn-outline-primary:not(:disabled):hover,
+.bg-dark .btn-outline-primary:not(:disabled):focus-visible {
+  background-color: rgb(255 255 255 / 20%);
+}
+
+.form-group:has(> input[type="datetime-local"], > input[type="date"], > input[type="time"],
+  > input[type="file"], > input[placeholder], > textarea[placeholder]) > label {
+  transform: translateY(-85%);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: hsl(0, 0%, 10%);
+}
+
+.form-group:has(input:autofill) > label {
+  transform: translateY(-85%);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: hsl(0, 0%, 10%);
+}
+
+.form-group:has(input:-webkit-autofill) > label {
+  transform: translateY(-85%);
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: hsl(0, 0%, 10%);
+}
+
 /* filtri */
 .filtri-genere {
   display: flex;
   flex-wrap: wrap;
   gap: var(--it-spacing-xxs);
   justify-content: flex-end;
+}
+
+.filtri-genere .btn-outline-primary[data-genere]:not([data-genere=""]):not(:disabled):hover,
+.filtri-genere .btn-outline-primary[data-genere]:not([data-genere=""]):not(:disabled):focus-visible {
+  background-color: var(--colore-genere);
+  box-shadow: inset 0 0 0 2px var(--colore-genere);
+  color: var(--it-color-text-inverse);
+}
+
+.filtri-genere [data-genere="prosa"] { --colore-genere: var(--it-color-blue-40); }
+.filtri-genere [data-genere="lirica"] { --colore-genere: var(--it-color-slate-44); }
+.filtri-genere [data-genere="danza"] { --colore-genere: var(--it-color-teal-26); }
+.filtri-genere [data-genere="musica"] { --colore-genere: var(--it-color-seagreen-24); }
+.filtri-genere [data-genere="ragazzi"] { --colore-genere: var(--it-color-orange-30); }
+.filtri-genere [data-genere="incontri"] { --colore-genere: var(--it-color-red-30); }
+
+.filtri-genere .btn-primary:not(:disabled):hover,
+.filtri-genere .btn-primary:not(:disabled):focus-visible {
+  background-color: var(--tema-200);
 }
 
 @media (max-width: 991.98px) {
@@ -264,7 +326,7 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
   width: 3rem;
   height: 3rem;
   border: 0;
-  border-radius: var(--it-radius-smooth);
+  border-radius: 50%;
   background: var(--tema-200);
   transform: translateY(-50%);
 }
@@ -359,7 +421,6 @@ altrimenti a 320px di larghezza la pagina scorre in orizzontale */
 }
 
 /* Famiglia di colori per genere */
-/* badge della categoria (card e carosello): tinta piena della famiglia, testo bianco (contrasto ≥ 4,5:1) */
 .badge.genere {
   --bs-badge-padding-x: 0.75em;
   --bs-badge-padding-y: 0.35em;
@@ -716,6 +777,18 @@ a.evento.passato:hover,
 
 .pannello-prenota .steppers-nav .steppers-btn-confirm {
   padding: var(--it-spacing-xxs) var(--it-spacing-s);
+}
+
+.pannello-prenota .steppers .steppers-nav button.steppers-btn-prev:not(:disabled):hover,
+.pannello-prenota .steppers .steppers-nav button.steppers-btn-prev:not(:disabled):focus-visible {
+  background-color: var(--tema-400);
+  color: var(--it-color-text-inverse);
+  box-shadow: inset 0 0 0 2px var(--tema-400);
+}
+
+.pannello-prenota .steppers .steppers-nav button.steppers-btn-confirm:not(:disabled):hover,
+.pannello-prenota .steppers .steppers-nav button.steppers-btn-confirm:not(:disabled):focus-visible {
+  background-color: var(--tema-200);
 }
 
 .pannello-prenota legend {

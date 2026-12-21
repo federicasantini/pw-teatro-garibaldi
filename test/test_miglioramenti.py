@@ -369,7 +369,7 @@ def test_TC38_manutenzione_periodica(app, client, spettatore, db, orologio):
 
 # 5. concorrenza
 def test_TC39_overbooking_con_richieste_concorrenti(app, client, db):
-    # garanzia anti-overbooking 
+    # garanzia anti-overbooking
     rep = prima_replica_futura(client)
     settore = disponibilita_settore(client, rep["id"], "Platea")
     da_occupare = settore["posti_disponibili"] - 5
@@ -403,7 +403,7 @@ def test_TC39_overbooking_con_richieste_concorrenti(app, client, db):
 
 
 def test_spettacolo_ritirato_non_prenotabile(client, db, admin, spettatore):
-    # uno spettacolo ritirato non accetta prenotazioni né iscrizioni in lista d'attesa 
+    # uno spettacolo ritirato non accetta prenotazioni né iscrizioni in lista d'attesa
     rep = prima_replica_futura(client)
     settore = disponibilita_settore(client, rep["id"], "Platea")
     assert client.delete(f"/api/spettacoli/{rep['spettacolo_id']}", headers=admin).status_code == 204
@@ -416,7 +416,7 @@ def test_spettacolo_ritirato_non_prenotabile(client, db, admin, spettatore):
 
 
 def test_ultima_replica_esclude_future_e_annullate(client, db):
-    # ultima_replica è l'ultima data andata in scena 
+    # ultima_replica è l'ultima data andata in scena
     adesso = tempo.minuti()
     sid = db.execute("SELECT spettacolo_id FROM repliche WHERE stato = 'conclusa' ORDER BY data_ora LIMIT 1").fetchone()[0]
 
@@ -464,7 +464,7 @@ def test_biglietti_non_validi(client, spettatore, biglietti):
 
 
 def test_piu_tariffe_tutto_o_niente(client, db, spettatore):
-    # se i posti non bastano per tutti i biglietti non ne viene creato nessuno 
+    # se i posti non bastano per tutti i biglietti non ne viene creato nessuno
     rep = prima_replica_futura(client)
     riempi_replica(db, rep["id"], lascia_liberi=2)
     settore = next(s for s in client.get(f"/api/repliche/{rep['id']}/disponibilita").get_json()["settori"]
@@ -578,7 +578,7 @@ def test_ospite_con_email_di_un_account(client, spettatore):
 
 
 def test_ospite_codice_o_email_sbagliati(client, spettatore):
-    # i tentativi sono limitati e i biglietti di chi ha un account restano privati 
+    # i tentativi sono limitati e i biglietti di chi ha un account restano privati
     codice = prenota_ospite(client, prima_replica_futura(client)["id"]).get_json()["prenotazioni"][0]["codice"]
     cerca = lambda c, e: client.post("/api/prenotazioni/ospite", json={"codice": c, "email": e}).status_code  # noqa: E731
     assert cerca(codice, "altro@posta.test") == 404

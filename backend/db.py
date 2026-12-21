@@ -47,14 +47,12 @@ def aggiorna_schema(percorso: str) -> None:
     try:
         tabella = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'spettacoli'").fetchone()
         if tabella is None:
-            return  # db vuoto: le tabelle le crea init_db
+            return
         colonne = {r["name"] for r in conn.execute("PRAGMA table_info(spettacoli)")}
         vista = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'view' AND name = 'v_occupazione'").fetchone()
         if ({"immagine", "gratuito"} <= colonne and "'incontri'" in tabella["sql"]
                 and vista is not None and "gratuito" in vista["sql"]):
-            return  # già aggiornato
-        # la vista v_occupazione legge la tabella spettacoli: viene tolta durante le modifiche
-        # e ricreata alla fine con la definizione attuale di schema.sql
+            return
         conn.execute("DROP VIEW IF EXISTS v_occupazione")
         if "immagine" not in colonne:
             conn.execute("ALTER TABLE spettacoli ADD COLUMN immagine TEXT")
@@ -70,8 +68,6 @@ def aggiorna_schema(percorso: str) -> None:
 
 
 def _aggiungi_genere_incontri(conn: sqlite3.Connection) -> None:
-    # SQLite non permette di modificare un vincolo CHECK: la tabella spettacoli viene ricreata con il
-    # vincolo aggiornato e gli stessi dati (procedura indicata nella documentazione di SQLite per ALTER TABLE)
     riga = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'spettacoli'").fetchone()
     if "'incontri'" in riga["sql"]:
         return

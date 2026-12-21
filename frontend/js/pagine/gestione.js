@@ -42,7 +42,7 @@
     try {
       const d = await API.dashboard();
       const k = d.kpi;
-      const euroTondi = (n) => Number(n).toLocaleString("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+      const euroTondi = (n) => Number(n).toLocaleString("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" });
       const tessere = [
         ["Biglietti emessi", UI.fmtNum(k.biglietti_emessi)],
         ["Incasso totale", euroTondi(k.incasso), `${euroTondi(k.incasso_realizzato)} realizzato · ${euroTondi(k.incasso_prevendita)} in prevendita`],

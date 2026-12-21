@@ -61,15 +61,11 @@
     <!-- DASHBOARD -->
     <section class="pt-4" id="pannello-dashboard" role="tabpanel" data-pannello="dashboard" aria-label="Dashboard">
       <div class="d-flex flex-wrap gap-2 justify-content-end align-items-center mb-3" id="barra-csv">
-        <span class="text-secondary small">Esporta </span>
+        <span class="text-secondary small">Esporta csv: </span>
         <button type="button" class="btn btn-outline-primary btn-xs btn-icon" data-csv="spettacoli">
-          <svg class="icon icon-xs icon-primary" aria-hidden="true">
-            <use href="vendor/bootstrap-italia/svg/sprites.svg#it-file-csv"></use>
-          </svg><span>Riepilogo spettacoli</span></button>
+          <span>Riepilogo spettacoli</span></button>
         <button type="button" class="btn btn-outline-primary btn-xs btn-icon" data-csv="prenotazioni">
-          <svg class="icon icon-xs icon-primary" aria-hidden="true">
-            <use href="vendor/bootstrap-italia/svg/sprites.svg#it-file-csv"></use>
-          </svg><span>Elenco prenotazioni</span></button>
+          <span>Elenco prenotazioni</span></button>
       </div>
       <div class="row g-3 kpi mb-4" id="kpi"></div>
       <div class="row g-3 g-lg-4">
@@ -96,7 +92,7 @@
         <div class="col-12">
           <div class="card shadow-sm rounded">
             <div class="card-body">
-              <h2 class="h5">Prenotazioni giornaliere (ultimi 30 giorni)</h2>
+              <h2 class="h5">Prenotazioni giornaliere</h2><small>(ultimi 30 giorni)</small>
               <div class="colonne" id="g-andamento" role="img" aria-label="Andamento giornaliero delle prenotazioni">
               </div>
               <div class="text-secondary assi" id="g-andamento-assi"></div>
@@ -112,7 +108,7 @@
         <div class="col-lg-6">
           <form class="card shadow-sm rounded" id="form-checkin">
             <div class="card-body p-4">
-              <h2 class="h4">Convalida ingresso</h2>
+              <h2 class="h4  pb-4">Convalida ingresso</h2>
               <div class="form-group mt-4">
                 <label for="codice" class="active">Codice prenotazione</label>
                 <input type="text" id="codice" class="form-control input-codice" placeholder="TG-XXXXXX"
@@ -144,7 +140,7 @@
       hidden>
       <form class="card shadow-sm rounded mb-4" id="form-spettacolo">
         <div class="card-body p-4">
-          <h2 class="h4" id="titolo-form-sp">Nuovo spettacolo</h2>
+          <h2 class="h4 pb-4" id="titolo-form-sp">Nuovo spettacolo</h2>
           <input type="hidden" id="sp-id">
           <div class="row mt-4">
             <div class="form-group col-md-4"><label for="sp-titolo" class="active">Titolo</label><input type="text"
@@ -164,13 +160,12 @@
               <div class="form-check mt-3">
                 <input id="sp-gratuito" type="checkbox" aria-describedby="sp-gratuito-aiuto">
                 <label for="sp-gratuito">Ingresso gratuito</label>
-                <small id="sp-gratuito-aiuto" class="form-text d-block">Il posto si prenota comunque: prezzo 0 € in tutti i settori, senza riduzioni.</small>
-              </div></div>
+              </div>
+            </div>
             <div class="form-group col-md-4"><label for="sp-immagine" class="active">Immagine</label><input type="file"
                 id="sp-immagine" class="form-control" accept="image/jpeg,image/png,image/webp"
                 aria-describedby="sp-immagine-aiuto">
-              <small id="sp-immagine-aiuto" class="form-text">JPG, PNG o WebP, massimo 5 MB, meglio in formato 16:9.
-                Senza immagine la card mostra la locandina colorata del genere.</small>
+              <small id="sp-immagine-aiuto" class="form-text">JPG, PNG o WebP, max 5 MB</small>
               <div class="immagine-attuale mt-2" id="sp-immagine-attuale" hidden>
                 <img id="sp-anteprima" alt="Immagine attuale dello spettacolo">
                 <button type="button" class="btn btn-outline-danger btn-xs" id="sp-rimuovi-immagine">Rimuovi
@@ -208,7 +203,7 @@
     <section class="pt-4" id="pannello-repliche" role="tabpanel" data-pannello="repliche" aria-label="Repliche" hidden>
       <form class="card shadow-sm rounded mb-4" id="form-replica">
         <div class="card-body p-4">
-          <h2 class="h4">Programma una replica</h2>
+          <h2 class="h4 pb-4">Programma una replica</h2>
           <div class="row mt-4">
             <div class="col-md-4">
               <div class="select-wrapper mb-4"><label for="rp-spettacolo">Spettacolo</label><select id="rp-spettacolo"
@@ -246,32 +241,13 @@
       </div>
     </section>
 
-    <!-- UTENTI -->
-    <section class="pt-4" id="pannello-utenti" role="tabpanel" data-pannello="utenti" aria-label="Utenti" hidden>
-      <div class="table-responsive">
-        <table class="table table-hover align-middle">
-          <caption class="visually-hidden">Utenti registrati e ruoli</caption>
-          <thead>
-            <tr>
-              <th scope="col">Nome</th>
-              <th scope="col">Email</th>
-              <th scope="col" class="text-end">Prenotazioni</th>
-              <th scope="col">Ruolo</th>
-            </tr>
-          </thead>
-          <tbody id="tab-utenti-body"></tbody>
-        </table>
-      </div>
-    </section>
     <!-- SICUREZZA -->
-    <section class="pt-4" id="pannello-sicurezza" role="tabpanel" data-pannello="sicurezza" aria-label="Sicurezza"
+    <section class="px-4 pt-5" id="pannello-sicurezza" role="tabpanel" data-pannello="sicurezza" aria-label="Sicurezza"
       hidden>
-      <h2 class="h4">Avvisi aperti</h2>
-      <p class="text-secondary small">Ogni avviso deve essere valutato.</p>
-      <div id="elenco-avvisi" class="mb-5"></div>
-
-      <h2 class="h4">Registro di audit</h2>
-      <form class="row g-3 align-items-end mb-3" id="filtri-audit">
+      <h2 class="h4 pb-4">Avvisi aperti</h2>
+      <div id="elenco-avvisi" class="mb-3"></div>
+      <h2 class="h4 pt-5">Registro di audit</h2>
+      <form class="row g-3 align-items-end mt-4 mb-5" id="filtri-audit">
         <div class="col-md-3">
           <div class="select-wrapper"><label for="au-categoria">Categoria</label>
             <select id="au-categoria">
@@ -307,7 +283,7 @@
           <caption class="visually-hidden">Registro di audit</caption>
           <thead>
             <tr>
-              <th scope="col">Quando</th>
+              <th scope="col">Data</th>
               <th scope="col">Azione</th>
               <th scope="col">Esito</th>
               <th scope="col">Utente</th>
@@ -343,6 +319,25 @@
         </form>
       </div>
     </div>
+
+    <!-- UTENTI -->
+    <section class="pt-4" id="pannello-utenti" role="tabpanel" data-pannello="utenti" aria-label="Utenti" hidden>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <caption class="visually-hidden">Utenti registrati e ruoli</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cognome e nome</th>
+              <th scope="col">Email</th>
+              <th scope="col" class="text-end"># Prenotazioni</th>
+              <th scope="col">Ruolo</th>
+            </tr>
+          </thead>
+          <tbody id="tab-utenti-body"></tbody>
+        </table>
+      </div>
+    </section>
+
   </main>
 
   <script src="vendor/bootstrap-italia/js/bootstrap-italia.bundle.min.js"></script>

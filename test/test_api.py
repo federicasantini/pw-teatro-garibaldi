@@ -146,7 +146,7 @@ def test_TC13_feedback_valido_e_duplicato(client, operatore, orologio):
     orologio(datetime.fromisoformat(rep["data_ora"]) - timedelta(minutes=10))
     assert client.post("/api/prenotazioni/check-in", headers=accedi_come(client, "operatore"),
                        json={"codice": p["codice"]}).status_code == 200
-    h = login(client, "fb@example.com", "Sicura123")  # sessione precedente scaduta 
+    h = login(client, "fb@example.com", "Sicura123")  # sessione precedente scaduta
     assert client.post("/api/feedback", headers=h, json={"spettacolo_id": sid, "voto": 4, "commento": "Bello"}).status_code == 201
     assert client.post("/api/feedback", headers=h, json={"spettacolo_id": sid, "voto": 5}).status_code == 409
     assert client.post("/api/feedback", headers=h, json={"spettacolo_id": sid, "voto": 9}).status_code == 422
@@ -173,7 +173,7 @@ def test_TC15_gestione_catalogo_e_repliche(client, operatore, spettatore):
     r = client.post("/api/repliche", headers=operatore, json={"spettacolo_id": sid, "data_ora": quando})
     assert r.status_code == 201
     rid = r.get_json()["id"]
-    # conflitto stessa sala alla stessa ora 
+    # conflitto stessa sala alla stessa ora
     assert client.post("/api/repliche", headers=operatore, json={"spettacolo_id": sid, "data_ora": quando}).status_code == 409
     # replica nel passato non ammessa
     assert client.post("/api/repliche", headers=operatore, json={"spettacolo_id": sid, "data_ora": "2020-01-01T21:00"}).status_code == 422
@@ -191,7 +191,7 @@ def test_TC16_dashboard_kpi_coerenti(client, admin):
     assert k["biglietti_emessi"] == sum(x["biglietti"] for x in d["per_settore"])
     assert abs(k["incasso"] - sum(x["incasso"] for x in d["per_settore"])) < 0.01
     assert 0 < k["tasso_riempimento"] <= 100 and 0 < k["tasso_prevendita"] <= 100
-    # il riempimento si calcola sulle repliche già andate in scena 
+    # il riempimento si calcola sulle repliche già andate in scena
     assert k["tasso_riempimento"] > k["tasso_prevendita"]
     assert abs(k["incasso"] - k["incasso_realizzato"] - k["incasso_prevendita"]) < 0.01
     assert 1 <= k["voto_medio"] <= 5
@@ -213,7 +213,7 @@ def test_TC18_errori_in_json(client):
 
 
 def test_TC59_caricamento_immagine_spettacolo(client, app, operatore, spettatore):
-    # caricamento immagine di uno spettacolo 
+    # caricamento immagine di uno spettacolo
     import io
     from pathlib import Path
 
@@ -278,7 +278,6 @@ def test_TC61_categoria_incontri(client, operatore, tmp_path):
     r = client.post("/api/spettacoli", headers=operatore, json={"titolo": "Presentazione del libro", "genere": "incontri"})
     assert r.status_code == 201
 
-    # un db creato con il vecchio vincolo CHECK viene aggiornato senza perdere repliche e prenotazioni
     import sqlite3
 
     from backend.app import create_app
@@ -301,13 +300,12 @@ def test_TC61_categoria_incontri(client, operatore, tmp_path):
     create_app({"DATABASE": str(percorso), "LOG_DIR": str(tmp_path / "log"), "TESTING": True, "SMTP": None})
     conn = sqlite3.connect(percorso)
     dopo = [conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("spettacoli", "repliche", "prenotazioni")]
-    conn.execute("INSERT INTO spettacoli (titolo, genere, creato_il) VALUES ('Forum', 'incontri', '2026-12-21T00:00:00')")  # ora il vincolo lo accetta
+    conn.execute("INSERT INTO spettacoli (titolo, genere, creato_il) VALUES ('Forum', 'incontri', '2026-12-21T00:00:00')")
     conn.close()
     assert dopo == prima
 
 
 def test_TC62_ingresso_gratuito_con_prenotazione(client, operatore, spettatore):
-    # un evento gratuito si prenota come gli altri: i posti restano contati ma il prezzo è 0
     assert client.post("/api/spettacoli", headers=operatore,
                        json={"titolo": "X", "genere": "musica", "gratuito": "sì"}).status_code == 422
     sid = client.post("/api/spettacoli", headers=operatore,

@@ -148,7 +148,7 @@ def seed(db_path: str, oggi: datetime | None = None, rng_seed: int = 42, sovrasc
         tariffe[codice] = (cur.lastrowid, sconto)
 
     def scegli_tariffa(genere):
-        if genere == "incontri":  # ingresso gratuito: nessuna riduzione
+        if genere == "incontri":  # ingresso gratuito >>>> nessuna riduzione
             return "INTERO"
         if genere == "ragazzi":
             return rnd.choices(["INTERO", "RAGAZZI"], weights=[45, 55])[0]
